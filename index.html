@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chipline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--felt:#0f5132;--felt2:#0a3521;--wood:#7a4a24;--wood2:#5b3418;--ink:#f4f0e6;--muted:#bcd0c3;--card:#fbf8f1;--cink:#1d1d1d;--red:#c62828;--acc:#ffd166}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at 50% 20%,#17693f,var(--felt2) 75%) fixed;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,Inter,sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:0;padding:0 18px;font-weight:700}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btn{background:var(--acc);color:#2a1d00}
+.ghost{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid rgba(255,255,255,.28)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select{min-height:44px;font-size:16px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.28);color:var(--ink);padding:0 12px;width:100%}
+label{display:block;font-size:14px;color:var(--muted);margin:0 0 4px}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px clamp(12px,3vw,28px);max-width:1240px;margin:auto}
+header h1{font-size:30px;font-weight:800}
+.logo{display:inline-flex;gap:4px;align-items:center}.logo i{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 -2px 0 rgba(0,0,0,.3)}
+.room{margin-inline-start:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.code{font:800 22px Rubik,sans-serif;letter-spacing:3px;background:rgba(0,0,0,.3);padding:4px 12px;border-radius:8px}
+main{max-width:1240px;margin:auto;padding:0 clamp(12px,3vw,28px) 40px}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:rgba(0,0,0,.26);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:clamp(16px,2.5vw,24px)}
+.panel+.panel{margin-top:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>*{flex:1 1 140px}
+.muted{color:var(--muted)}.small{font-size:14px}
+.err{color:#ffb4a8;min-height:1.5em;font-size:14px;margin:8px 0 0}
+h2{font-size:clamp(28px,4vw,44px);font-weight:800;margin-bottom:10px}
+h3{font-size:19px;font-weight:700;margin-bottom:10px}
+/* board */
+.frame{background:linear-gradient(135deg,var(--wood),var(--wood2));padding:clamp(5px,1.2vw,12px);border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.2);width:min(100%,82vh);margin:auto;container-type:inline-size}
+.board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(2px,.5cqi,4px)}
+.cell{position:relative;aspect-ratio:1;background:var(--card);color:var(--cink);border-radius:clamp(3px,.8cqi,7px);padding:0;min-height:0;display:grid;place-items:center;font-weight:700;font-family:Rubik,sans-serif;overflow:hidden;cursor:default}
+.cell .r{position:absolute;top:4%;left:8%;font-size:3.1cqi;line-height:1}
+.cell .s{font-size:4.6cqi;line-height:1;margin-top:18%}
+.cell.red{color:var(--red)}
+.cell .free{font-size:5.5cqi;color:#b07d2a}
+.cell.free{background:#f2e3bf}
+.cell.t{cursor:pointer;box-shadow:0 0 0 3px var(--acc),0 0 18px var(--acc);z-index:1}
+.cell.last{box-shadow:0 0 0 3px #fff}
+.chip{position:absolute;inset:13%;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),transparent 40%),var(--c);box-shadow:0 2px 4px rgba(0,0,0,.45),inset 0 0 0 2px rgba(0,0,0,.18)}
+.chip.lock{box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(0,0,0,.5),0 2px 4px rgba(0,0,0,.4)}
+.chip.lock::after{content:"";position:absolute;inset:32%;border-radius:50%;background:rgba(255,255,255,.75)}
+.cell.t .chip{animation:pulse 1s infinite alternate}
+@keyframes pulse{to{opacity:.45}}
+/* hand */
+.hand{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+.pc{width:68px;height:96px;padding:6px;border-radius:10px;background:var(--card);color:var(--cink);display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;font-family:Rubik,sans-serif;box-shadow:0 6px 14px rgba(0,0,0,.35);transition:transform .15s}
+.pc.red{color:var(--red)}
+.pc b{font-size:22px;line-height:1}.pc span{font-size:30px;line-height:1;align-self:center}
+.pc em{font:600 11px Inter,sans-serif;font-style:normal;color:#555;align-self:center}
+.pc.sel{transform:translateY(-10px);box-shadow:0 0 0 3px var(--acc),0 10px 20px rgba(0,0,0,.4)}
+.pc.dead{opacity:.6}
+.turn{font:700 20px Rubik,sans-serif;display:flex;align-items:center;gap:10px}
+.turn.mine{color:var(--acc)}
+.dot{width:14px;height:14px;border-radius:50%;flex:none;display:inline-block}
+.teams{display:grid;gap:10px}
+.team{border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.06);border-inline-start:6px solid var(--c)}
+.team h4{margin:0 0 4px;font:700 16px Rubik,sans-serif;display:flex;justify-content:space-between}
+.team ul{margin:0;padding:0;list-style:none;font-size:15px}
+.team li.now{color:var(--acc);font-weight:700}
+.log{margin:0;padding:0;list-style:none;font-size:14px;color:var(--muted);max-height:220px;overflow:auto}
+.log li{padding:5px 0;border-bottom:1px solid rgba(255,255,255,.08)}.log li:first-child{color:var(--ink)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.win{font:800 clamp(28px,4vw,40px) Rubik,sans-serif;margin-bottom:12px}
+details summary{cursor:pointer;font-weight:700;min-height:32px}
+details li{margin:4px 0}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <span class="logo"><i style="background:#2f6fed"></i><i style="background:#e0393e"></i><i style="background:#f0b429"></i></span>
+  <h1>Chipline</h1>
+  <div class="room" id="roomBar" hidden><span class="muted small">Room</span><span class="code" id="roomCode"></span><button class="ghost" id="copyCode">Copy code</button><button class="ghost" id="leave">Leave</button></div>
+</header>
+<main>
+<section id="home">
+  <div class="grid">
+    <div class="frame"><div class="board" id="preview"></div></div>
+    <div>
+      <div class="panel">
+        <h2>Five chips in a row wins the table</h2>
+        <p class="muted">Play a card, drop a chip on its matching square, and build lines of five with your team. Everyone opens this page, one person makes a room, the rest join with its code.</p>
+        <label for="name">Your name</label>
+        <input id="name" maxlength="20" autocomplete="nickname" placeholder="Name">
+        <div class="row" style="margin-top:14px">
+          <button class="btn" id="create" disabled>Create room</button>
+        </div>
+        <div class="row" style="margin-top:14px">
+          <div><label for="joinCode">Room code</label><input id="joinCode" maxlength="4" placeholder="ABCD" style="text-transform:uppercase;letter-spacing:3px"></div>
+          <button class="ghost" id="join" disabled>Join</button>
+        </div>
+        <p class="err" id="homeMsg">Connecting…</p>
+      </div>
+      <div class="panel"><details><summary>How to play</summary><ul class="small">
+        <li>Teams take turns in order. On your turn pick a card from your hand, then tap a matching square on the board. You draw a new card automatically.</li>
+        <li>Every card except Jacks appears twice on the board. The four corners are free squares that count for every team.</li>
+        <li>J♦ and J♣ are wild: place a chip on any open square.</li>
+        <li>J♠ and J♥ remove one opponent chip that is not part of a finished line.</li>
+        <li>A card whose two squares are both taken is dead. Trade it once per turn, then play.</li>
+        <li>Lines of five go across, down or diagonally. Two lines can share one chip. The first team to reach the target number of lines wins.</li>
+      </ul></details></div>
+    </div>
+  </div>
+</section>
+
+<section id="lobby" hidden>
+  <div class="panel" style="max-width:860px;margin:auto">
+    <h2>Pick your teams</h2>
+    <p class="muted">Share the room code <b id="lobbyCode"></b> with your teammates. They open this same page and join with it.</p>
+    <div class="row">
+      <div><label for="teamsSel">Teams</label><select id="teamsSel"><option value="2">2 teams</option><option value="3">3 teams</option></select></div>
+      <div><label for="winSel">Lines to win</label><select id="winSel"><option value="1">1 line</option><option value="2">2 lines</option><option value="3">3 lines</option></select></div>
+    </div>
+    <div class="cols" id="lobbyTeams"></div>
+    <div class="row"><button class="btn" id="start">Deal cards and start</button></div>
+    <p class="err" id="lobbyMsg"></p>
+  </div>
+</section>
+
+<section id="game" hidden>
+  <div class="grid">
+    <div>
+      <div class="frame"><div class="board" id="board"></div></div>
+      <div class="hand" id="hand"></div>
+    </div>
+    <div>
+      <div class="panel">
+        <div id="over" hidden><div class="win" id="winText"></div><button class="btn" id="again">Play again</button></div>
+        <div class="turn" id="turn"></div>
+        <p class="muted small" id="hint" style="margin:6px 0 12px"></p>
+        <div class="row"><button class="ghost" id="trade" hidden>Trade dead card</button><button class="ghost" id="skip" hidden>Skip this turn</button></div>
+        <p class="err" id="gameMsg"></p>
+      </div>
+      <div class="panel"><h3>Teams</h3><div class="teams" id="teams"></div><p class="muted small" id="deckInfo" style="margin:10px 0 0"></p></div>
+      <div class="panel"><h3>Moves</h3><ul class="log" id="log"></ul></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,signInAnonymously} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getFirestore,doc as fdoc,collection as fcol,getDoc,getDocs,setDoc,deleteDoc,onSnapshot as fsnap} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {firebaseConfig} from './firebase-config.js';
+
+// Small wrapper so the game code talks to Firestore through doc()/collection() refs
+const wrapErr=e=>{throw {code:e?.code==='permission-denied'?'invalid_argument':(e?.code||'unavailable'),message:e?.message}};
+const wrapDoc=s=>({id:s.id,exists:s.exists(),data:()=>s.data(),metadata:s.metadata});
+const wrapQ=s=>({docs:s.docs.map(wrapDoc),size:s.size,empty:s.empty,metadata:s.metadata});
+function makeDb(fs){
+  const docRef=r=>({id:r.id,path:r.path,
+    get:()=>getDoc(r).then(wrapDoc,wrapErr),
+    set:d=>setDoc(r,d).catch(wrapErr),
+    delete:()=>deleteDoc(r).catch(wrapErr),
+    onSnapshot:(n,e)=>fsnap(r,s=>n(wrapDoc(s)),e)});
+  const colRef=c=>({path:c.path,doc:id=>docRef(fdoc(c,id)),
+    get:()=>getDocs(c).then(wrapQ,wrapErr),
+    onSnapshot:(n,e)=>fsnap(c,s=>n(wrapQ(s)),e)});
+  return {doc:p=>docRef(fdoc(fs,p)),collection:p=>colRef(fcol(fs,p))};
+}
+
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let pid=null;
+
+const SUITS=['S','H','D','C'],SYM={S:'♠',H:'♥',D:'♦',C:'♣'},RANKS=['A','2','3','4','5','6','7','8','9','10','Q','K'];
+const TEAM=[{n:'Blue',c:'#2f6fed'},{n:'Red',c:'#e0393e'},{n:'Gold',c:'#f0b429'}];
+const CORNER=new Set([0,9,90,99]),TWO=new Set(['JD','JC']),ONE=new Set(['JS','JH']);
+const rng=seed=>()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const shuffle=(a,R=Math.random)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const BOARD=(()=>{const c=[];for(let k=0;k<2;k++)for(const s of SUITS)for(const r of RANKS)c.push(r+s);shuffle(c,rng(20261214));let n=0;return Array.from({length:100},(_,i)=>CORNER.has(i)?'FREE':c[n++])})();
+const fullDeck=()=>{const d=[];for(let k=0;k<2;k++)for(const s of SUITS)for(const r of [...RANKS,'J'])d.push(r+s);return shuffle(d)};
+const handSize=n=>n<=2?7:n<=4?6:n<=6?5:n<=9?4:3;
+const suit=c=>c.slice(-1),rank=c=>c.slice(0,-1),isRed=c=>/[HD]$/.test(c);
+const cardText=c=>rank(c)+SYM[suit(c)]+(TWO.has(c)?' (wild)':ONE.has(c)?' (remove)':'');
+const cellText=i=>CORNER.has(i)?'corner':rank(BOARD[i])+SYM[suit(BOARD[i])];
+const teamNum=t=>{t=Number(t);return t>=0&&t<3?t|0:0};
+
+let db=null,room=null,code=null,g=null,players=[],unsubs=[],sel=-1,busy=false,skipArm=0,loadTimer=0;
+const gameRef=()=>db.doc('games/'+code);
+const playersCol=()=>db.collection('games/'+code+'/players');
+
+function cellHTML(i,chip,cls){
+  const c=BOARD[i];
+  const face=c==='FREE'?'<span class="free">★</span>':`<span class="r">${rank(c)}</span><span class="s">${SYM[suit(c)]}</span>`;
+  return `<button class="cell ${c==='FREE'?'free':''} ${c!=='FREE'&&isRed(c)?'red':''} ${cls}" data-i="${i}" aria-label="${cellText(i)}" tabindex="${cls.includes(' t')||cls.startsWith('t')?0:-1}">${face}${chip}</button>`;
+}
+function renderPreview(){
+  const R=rng(7),demo={};for(let k=0;k<22;k++)demo[Math.floor(R()*100)]=Math.floor(R()*2);
+  [44,45,46,47,48].forEach(i=>demo[i]=0);
+  $('#preview').innerHTML=BOARD.map((_,i)=>cellHTML(i,demo[i]!=null&&!CORNER.has(i)?`<i class="chip ${i>=44&&i<=48?'lock':''}" style="--c:${TEAM[demo[i]].c}"></i>`:'','')).join('');
+}
+
+// ---------- rules ----------
+const lockedSet=lines=>new Set((lines||[]).flatMap(l=>l.cells));
+function targets(card,chips,lines,myTeam){
+  const out=[];
+  if(TWO.has(card)){for(let i=0;i<100;i++)if(!CORNER.has(i)&&chips[i]<0)out.push(i)}
+  else if(ONE.has(card)){const L=lockedSet(lines);for(let i=0;i<100;i++)if(chips[i]>=0&&chips[i]!==myTeam&&!L.has(i))out.push(i)}
+  else for(let i=0;i<100;i++)if(BOARD[i]===card&&chips[i]<0)out.push(i);
+  return out;
+}
+function newLines(chips,lines,cell,t){
+  const own=i=>CORNER.has(i)||chips[i]===t,r0=Math.floor(cell/10),c0=cell%10,found=[];
+  const mine=lockedSet(lines.filter(l=>l.t===t));
+  for(const[dr,dc]of[[0,1],[1,0],[1,1],[1,-1]]){
+    const run=[cell];
+    for(let r=r0-dr,c=c0-dc;r>=0&&r<10&&c>=0&&c<10&&own(r*10+c);r-=dr,c-=dc)run.unshift(r*10+c);
+    for(let r=r0+dr,c=c0+dc;r>=0&&r<10&&c>=0&&c<10&&own(r*10+c);r+=dr,c+=dc)run.push(r*10+c);
+    const p=run.indexOf(cell);
+    for(let s=Math.max(0,p-4);s<=p&&s+5<=run.length;s++){
+      const w=run.slice(s,s+5),used=new Set([...mine,...found.flatMap(l=>l.cells)]);
+      if(w.filter(x=>used.has(x)).length<=1)found.push({t,cells:w});
+    }
+  }
+  return found;
+}
+
+// ---------- data ----------
+function applyGame(s){
+  clearTimeout(loadTimer);
+  if(!s.exists){if(!s.metadata?.fromCache){g=null;msg('#homeMsg','That room no longer exists.');goHome()}return}
+  const d=s.data();
+  if(!g||(Number(d.v)||0)>=(Number(g.v)||0)){if(g&&g.v!==d.v&&d.turn!==g.turn)sel=-1;g=d}
+  render();
+}
+function applyPlayers(s){players=s.docs.map(d=>({id:d.id,name:String(d.data().name||'Player').slice(0,20),team:teamNum(d.data().team),at:Number(d.data().at)||0})).sort((a,b)=>a.at-b.at);render()}
+async function write(g2){
+  if(busy)return false;busy=true;
+  g=g2;render();
+  try{await gameRef().set(g2);room?.emit('moved',{code});return true}
+  catch(e){msg(g2.status==='lobby'?'#lobbyMsg':'#gameMsg',e?.code==='invalid_argument'?'Firebase refused the move. Check the Firestore rules in the README.':'Could not save that move. Try again.');gameRef().get().then(applyGame,()=>{});return false}
+  finally{busy=false}
+}
+function msg(sel,t){const el=$(sel);if(el)el.textContent=t||''}
+function enter(c){
+  code=c;location.hash=c;ls.set('cl-last',c);
+  unsubs.forEach(u=>u());
+  loadTimer=setTimeout(()=>msg('#homeMsg','Still trying to reach the room…'),10000);
+  unsubs=[gameRef().onSnapshot(applyGame,()=>msg('#homeMsg','Lost the connection to this room. Reload to try again.')),
+          playersCol().onSnapshot(applyPlayers,()=>{})];
+}
+function goHome(){unsubs.forEach(u=>u());unsubs=[];code=null;g=null;players=[];sel=-1;history.replaceState(null,'',location.pathname+location.search);show('home')}
+function show(id){for(const s of['home','lobby','game'])$('#'+s).hidden=s!==id;$('#roomBar').hidden=id==='home'}
+const myName=()=>($('#name').value.trim()||'Player').slice(0,20);
+
+async function createRoom(){
+  ls.set('cl-name',myName());msg('#homeMsg','Creating room…');
+  const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';
+  for(let tries=0;tries<5;tries++){c=Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');const s=await db.doc('games/'+c).get();if(!s.exists)break}
+  try{
+    await db.doc('games/'+c).set({v:1,status:'lobby',teams:2,toWin:2,created:Date.now()});
+    await db.doc('games/'+c+'/players/'+pid).set({name:myName(),team:0,at:Date.now()});
+    msg('#homeMsg','');enter(c);
+  }catch(e){msg('#homeMsg',e?.code==='invalid_argument'?'Firebase refused the request. Check the Firestore rules in the README.':'Could not create a room. Try again.')}
+}
+async function joinRoom(c){
+  c=(c||'').trim().toUpperCase();if(!/^[A-Z0-9]{4}$/.test(c)){msg('#homeMsg','Enter the 4 character room code.');return}
+  ls.set('cl-name',myName());msg('#homeMsg','Joining…');
+  try{
+    const s=await db.doc('games/'+c).get();
+    if(!s.exists){msg('#homeMsg','No room with code '+c+'.');return}
+    const d=s.data();
+    if(d.status==='lobby'){
+      const ps=(await db.collection('games/'+c+'/players').get()).docs.map(x=>teamNum(x.data().team));
+      const n=Number(d.teams)||2,counts=Array(n).fill(0);ps.forEach(t=>{if(t<n)counts[t]++});
+      const mineSnap=await db.doc('games/'+c+'/players/'+pid).get();
+      const team=mineSnap.exists?teamNum(mineSnap.data().team):counts.indexOf(Math.min(...counts));
+      await db.doc('games/'+c+'/players/'+pid).set({name:myName(),team,at:mineSnap.exists?Number(mineSnap.data().at)||Date.now():Date.now()});
+      room?.emit('moved',{code:c});
+    }
+    msg('#homeMsg','');enter(c);
+  }catch(e){msg('#homeMsg',e?.code==='invalid_argument'?'Firebase refused the request. Check the Firestore rules in the README.':'Could not join. Try again.')}
+}
+
+// ---------- render ----------
+function render(){
+  if(!code)return;
+  $('#roomCode').textContent=code;
+  if(!g){return}
+  if(g.status==='lobby'){show('lobby');renderLobby()}else{show('game');renderGame()}
+}
+function renderLobby(){
+  $('#lobbyCode').textContent=code;
+  const n=Number(g.teams)||2;
+  for(const[id,v]of[['#teamsSel',n],['#winSel',Number(g.toWin)||2]])if(document.activeElement!==$(id))$(id).value=String(v);
+  const me=players.find(p=>p.id===pid);
+  $('#lobbyTeams').innerHTML=TEAM.slice(0,n).map((t,ti)=>{
+    const ps=players.filter(p=>p.team===ti);
+    return `<div class="team" style="--c:${t.c}"><h4>${t.n}<span class="muted small">${ps.length}</span></h4><ul>${ps.map(p=>`<li>${esc(p.name)}${p.id===pid?' (you)':''}</li>`).join('')||'<li class="muted">Nobody yet</li>'}</ul>${me&&me.team!==ti?`<button class="ghost" data-team="${ti}" style="margin-top:8px;width:100%">Join ${t.n}</button>`:''}</div>`;
+  }).join('');
+  const stray=players.filter(p=>p.team>=n);
+  const empty=TEAM.slice(0,n).some((_,ti)=>!players.some(p=>p.team===ti));
+  if(!busy)msg('#lobbyMsg',!me?'You are watching this room. Join with the code to play.':stray.length?stray.map(p=>p.name).join(', ')+' must pick a team.':empty?'Every team needs at least one player.':players.length>12?'Up to 12 players.':'');
+  $('#start').disabled=!me||empty||!!stray.length||players.length>12;
+}
+function renderGame(){
+  const order=Array.isArray(g.order)?g.order:[],names=g.names||{},teamOf=g.teamOf||{};
+  const chips=Array.isArray(g.chips)?g.chips.map(Number):Array(100).fill(-1);
+  const lines=Array.isArray(g.lines)?g.lines:[];
+  const L=lockedSet(lines),cur=order[g.turn]||'',playing=g.status==='play';
+  const myTurn=playing&&cur===pid,myTeam=pid in teamOf?teamNum(teamOf[pid]):-1;
+  const hand=(g.hands&&Array.isArray(g.hands[pid]))?g.hands[pid]:[];
+  if(sel>=hand.length)sel=-1;
+  const card=sel>=0?hand[sel]:null;
+  const T=new Set(myTurn&&card?targets(card,chips,lines,myTeam):[]);
+  const last=g.last&&Number.isInteger(g.last.cell)?g.last.cell:-1;
+  $('#board').innerHTML=BOARD.map((_,i)=>{
+    const ch=chips[i]>=0?`<i class="chip ${L.has(i)?'lock':''}" style="--c:${TEAM[teamNum(chips[i])].c}"></i>`:'';
+    return cellHTML(i,ch,(T.has(i)?' t':'')+(i===last?' last':''));
+  }).join('');
+  $('#hand').innerHTML=hand.map((c,k)=>{
+    const dead=!TWO.has(c)&&!ONE.has(c)&&!targets(c,chips,lines,myTeam).length;
+    return `<button class="pc ${isRed(c)?'red':''} ${k===sel?'sel':''} ${dead?'dead':''}" data-k="${k}" aria-pressed="${k===sel}"><b>${esc(rank(c))}</b><span>${SYM[suit(c)]||''}</span><em>${TWO.has(c)?'wild':ONE.has(c)?'remove':dead?'dead':''}</em></button>`;
+  }).join('');
+  const cn=esc(names[cur]||'Someone'),ct=TEAM[teamNum(teamOf[cur])];
+  $('#over').hidden=playing;
+  if(!playing){const w=TEAM[teamNum(g.winner)];$('#winText').innerHTML=`<span style="color:${w.c}">${w.n}</span> wins!`}
+  $('#turn').className='turn'+(myTurn?' mine':'');
+  $('#turn').innerHTML=!playing?'':myTurn?`<span class="dot" style="background:${TEAM[myTeam].c}"></span>Your turn`:`<span class="dot" style="background:${ct.c}"></span>${cn}'s turn`;
+  $('#hint').textContent=!playing?'Same players, new deal.':myTeam<0?'You are watching this game.':myTurn?(card?(TWO.has(card)?'Tap any open square.':ONE.has(card)?(T.size?'Tap an opponent chip to remove it.':'No chips to remove right now.'):T.size?'Tap a highlighted square.':'This card is dead. Trade it for a new one.'):'Pick a card from your hand.'):'Wait for your turn. You can look over your hand.';
+  $('#trade').hidden=!(myTurn&&card&&!TWO.has(card)&&!ONE.has(card)&&!T.size&&!g.traded);
+  $('#skip').hidden=!(playing&&!myTurn&&myTeam>=0);
+  if(Date.now()>skipArm)$('#skip').textContent='Skip this turn';
+  const n=Number(g.teams)||2,toWin=Number(g.toWin)||2;
+  $('#teams').innerHTML=TEAM.slice(0,n).map((t,ti)=>{
+    const cnt=lines.filter(l=>teamNum(l.t)===ti).length;
+    return `<div class="team" style="--c:${t.c}"><h4>${t.n}<span>${cnt} / ${toWin} lines</span></h4><ul>${order.filter(p=>teamNum(teamOf[p])===ti).map(p=>`<li class="${p===cur&&playing?'now':''}">${esc(names[p]||'Player')}${p===pid?' (you)':''}</li>`).join('')}</ul></div>`;
+  }).join('');
+  $('#deckInfo').textContent=`${(g.deck||[]).length} cards left in the draw pile.`;
+  $('#log').innerHTML=(Array.isArray(g.log)?g.log:[]).slice(0,30).map(x=>`<li>${esc(x)}</li>`).join('');
+}
+
+// ---------- moves ----------
+function nextState(extra,logLine){
+  return {...g,...extra,v:(Number(g.v)||0)+1,log:[logLine,...(g.log||[])].slice(0,30)};
+}
+function draw(deck,discard){if(!deck.length){deck.push(...shuffle(discard.splice(0)))}return deck.pop()}
+function play(i){
+  const myTeam=teamNum(g.teamOf[pid]),chips=g.chips.map(Number),lines=g.lines.map(l=>({t:l.t,cells:[...l.cells]}));
+  const hand=[...g.hands[pid]],card=hand[sel];
+  if(!targets(card,chips,lines,myTeam).includes(i))return;
+  hand.splice(sel,1);
+  const deck=[...g.deck],discard=[...g.discard,card],nm=g.names[pid];
+  let line,newL=[];
+  if(ONE.has(card)){chips[i]=-1;line=`${nm} removed the chip on ${cellText(i)} with ${cardText(card)}`}
+  else{chips[i]=myTeam;newL=newLines(chips,lines,i,myTeam);line=`${nm} played ${cardText(card)}${TWO.has(card)?' on '+cellText(i):''}`;if(newL.length)line+=newL.length>1?` and made ${newL.length} lines!`:' and made a line!'}
+  const nc=draw(deck,discard);if(nc)hand.push(nc);
+  const all=lines.concat(newL),won=all.filter(l=>l.t===myTeam).length>=(Number(g.toWin)||2);
+  sel=-1;
+  write(nextState({chips,lines:all,deck,discard,hands:{...g.hands,[pid]:hand},turn:won?g.turn:(g.turn+1)%g.order.length,traded:false,last:{cell:i,card},status:won?'over':'play',winner:won?myTeam:-1},won?line+` ${TEAM[myTeam].n} wins!`:line));
+}
+function trade(){
+  const hand=[...g.hands[pid]],card=hand.splice(sel,1)[0],deck=[...g.deck],discard=[...g.discard,card];
+  const nc=draw(deck,discard);if(nc)hand.push(nc);sel=-1;
+  write(nextState({deck,discard,hands:{...g.hands,[pid]:hand},traded:true},`${g.names[pid]} traded a dead ${cardText(card)}`));
+}
+function start(){
+  const n=Number(g.teams)||2,by=Array.from({length:n},(_,t)=>players.filter(p=>p.team===t));
+  const order=[];for(let k=0;k<Math.max(...by.map(b=>b.length));k++)for(const b of by)if(b[k])order.push(b[k].id);
+  const names={},teamOf={},hands={},deck=fullDeck(),hs=handSize(order.length);
+  for(const p of players){names[p.id]=p.name;teamOf[p.id]=p.team}
+  for(const id of order)hands[id]=deck.splice(-hs);
+  write(nextState({status:'play',order,names,teamOf,hands,deck,discard:[],chips:Array(100).fill(-1),lines:[],turn:0,traded:false,last:null,winner:-1},`New game. ${names[order[0]]} goes first.`));
+}
+
+// ---------- events ----------
+$('#name').value=ls.get('cl-name')||'';
+$('#create').onclick=()=>createRoom();
+$('#join').onclick=()=>joinRoom($('#joinCode').value);
+$('#joinCode').onkeydown=e=>{if(e.key==='Enter')joinRoom(e.target.value)};
+$('#leave').onclick=async()=>{if(g&&g.status==='lobby'){try{await playersCol().doc(pid).delete();room?.emit('moved',{code})}catch(e){}}goHome()};
+$('#copyCode').onclick=async e=>{try{await navigator.clipboard.writeText(code);e.target.textContent='Copied'}catch(err){e.target.textContent=code}setTimeout(()=>e.target.textContent='Copy code',1500)};
+$('#teamsSel').onchange=e=>{const t=Number(e.target.value);write(nextState({teams:t,toWin:t===3?1:2},'Teams set to '+t))};
+$('#winSel').onchange=e=>write(nextState({toWin:Number(e.target.value)},'Lines to win set to '+e.target.value));
+$('#lobbyTeams').onclick=async e=>{const b=e.target.closest('[data-team]');if(!b)return;const me=players.find(p=>p.id===pid);if(!me)return;
+  try{await playersCol().doc(pid).set({name:me.name,team:Number(b.dataset.team),at:me.at||Date.now()});room?.emit('moved',{code})}catch(err){msg('#lobbyMsg','Could not change team.')}};
+$('#start').onclick=()=>start();
+$('#hand').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=Number(b.dataset.k);sel=sel===k?-1:k;msg('#gameMsg','');renderGame()};
+$('#board').onclick=e=>{const b=e.target.closest('.cell.t');if(!b||busy)return;if(g.status!=='play'||g.order[g.turn]!==pid)return;play(Number(b.dataset.i))};
+$('#trade').onclick=()=>{if(!busy&&g.order[g.turn]===pid&&!g.traded)trade()};
+$('#skip').onclick=e=>{
+  if(Date.now()<skipArm){skipArm=0;const cur=g.order[g.turn];sel=-1;write(nextState({turn:(g.turn+1)%g.order.length,traded:false},`${g.names[pid]||'Someone'} skipped ${g.names[cur]||'a player'}'s turn`));return}
+  skipArm=Date.now()+3000;e.target.textContent='Tap again to skip';setTimeout(()=>{if(Date.now()>=skipArm)e.target.textContent='Skip this turn'},3100)};
+$('#again').onclick=()=>write(nextState({status:'lobby'},'Back to the lobby'));
+
+renderPreview();
+(async()=>{
+  if(!firebaseConfig||!firebaseConfig.apiKey||/PASTE/.test(firebaseConfig.apiKey)){msg('#homeMsg','Setup needed: add your Firebase settings to firebase-config.js (see README).');return}
+  try{
+    const app=initializeApp(firebaseConfig);
+    pid=(await signInAnonymously(getAuth(app))).user.uid;
+    db=makeDb(getFirestore(app));
+  }catch(e){msg('#homeMsg','Could not connect to Firebase ('+(e?.code||'unknown error')+'). Check the setup steps in the README.');return}
+  $('#create').disabled=$('#join').disabled=false;msg('#homeMsg','');
+  const h=(location.hash.slice(1)||'').toUpperCase();
+  if(/^[A-Z0-9]{4}$/.test(h)){$('#joinCode').value=h;try{const s=await db.doc('games/'+h+'/players/'+pid).get();if(s.exists)enter(h)}catch(e){}}
+})();
+}
+</script>
+</body>
+</html>
