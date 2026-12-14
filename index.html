@@ -72,6 +72,12 @@ h3{font-size:19px;font-weight:700;margin-bottom:10px}
 .team li.now{color:var(--acc);font-weight:700}
 .log{margin:0;padding:0;list-style:none;font-size:14px;color:var(--muted);max-height:220px;overflow:auto}
 .log li{padding:5px 0;border-bottom:1px solid rgba(255,255,255,.08)}.log li:first-child{color:var(--ink)}
+.msgs{margin:0 0 10px;padding:0;list-style:none;height:240px;overflow:auto;font-size:15px;overflow-wrap:anywhere}
+.msgs li{padding:6px 10px;margin:4px 0;border-radius:8px;background:rgba(255,255,255,.06);border-inline-start:4px solid var(--c,#888)}
+.msgs li.me{background:rgba(255,210,63,.12)}
+.msgs b{margin-inline-end:6px}.msgs time{float:inline-end;font-size:12px;color:var(--muted);margin-inline-start:8px}
+.send{display:flex;gap:8px}.send input{flex:1}.send button{flex:none}
+#lobbyChatSlot .panel{background:rgba(0,0,0,.2);box-shadow:none}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
 .win{font:800 clamp(28px,4vw,40px) Rubik,sans-serif;margin-bottom:12px}
 details summary{cursor:pointer;font-weight:700;min-height:32px}
@@ -128,6 +134,7 @@ details li{margin:4px 0}
     <div class="cols" id="lobbyTeams"></div>
     <div class="row"><button class="btn" id="start">Deal cards and start</button></div>
     <p class="err" id="lobbyMsg"></p>
+    <div id="lobbyChatSlot" style="margin-top:16px"></div>
   </div>
 </section>
 
@@ -146,6 +153,12 @@ details li{margin:4px 0}
         <p class="err" id="gameMsg"></p>
       </div>
       <div class="panel"><h3>Teams</h3><div class="teams" id="teams"></div><p class="muted small" id="deckInfo" style="margin:10px 0 0"></p></div>
+      <div id="chatSlot"><div class="panel" id="chat">
+        <h3>Chat</h3>
+        <ul class="msgs" id="msgs"><li class="muted">No messages yet. Say hi!</li></ul>
+        <form class="send" id="chatForm"><input id="chatText" maxlength="300" autocomplete="off" placeholder="Message your room" aria-label="Chat message"><button class="btn" id="chatSend">Send</button></form>
+        <p class="err" id="chatMsg"></p>
+      </div></div>
       <div class="panel"><h3>Moves</h3><ul class="log" id="log"></ul></div>
     </div>
   </div>
@@ -155,7 +168,7 @@ details li{margin:4px 0}
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,signInAnonymously} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {getFirestore,doc as fdoc,collection as fcol,getDoc,getDocs,setDoc,deleteDoc,onSnapshot as fsnap} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {getFirestore,doc as fdoc,collection as fcol,getDoc,getDocs,setDoc,deleteDoc,addDoc,query,orderBy,limit,onSnapshot as fsnap} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import {firebaseConfig} from './firebase-config.js';
 
 // Small wrapper so the game code talks to Firestore through doc()/collection() refs
@@ -171,7 +184,9 @@ function makeDb(fs){
   const colRef=c=>({path:c.path,doc:id=>docRef(fdoc(c,id)),
     get:()=>getDocs(c).then(wrapQ,wrapErr),
     onSnapshot:(n,e)=>fsnap(c,s=>n(wrapQ(s)),e)});
-  return {doc:p=>docRef(fdoc(fs,p)),collection:p=>colRef(fcol(fs,p))};
+  return {doc:p=>docRef(fdoc(fs,p)),collection:p=>colRef(fcol(fs,p)),
+    add:(p,d)=>addDoc(fcol(fs,p),d).catch(wrapErr),
+    recent:(p,n,next,err)=>fsnap(query(fcol(fs,p),orderBy('at','desc'),limit(n)),s=>next(wrapQ(s)),err)};
 }
 
 {
@@ -241,7 +256,7 @@ function applyGame(s){
   if(!g||(Number(d.v)||0)>=(Number(g.v)||0)){if(g&&g.v!==d.v&&d.turn!==g.turn)sel=-1;g=d}
   render();
 }
-function applyPlayers(s){players=s.docs.map(d=>({id:d.id,name:String(d.data().name||'Player').slice(0,20),team:teamNum(d.data().team),at:Number(d.data().at)||0})).sort((a,b)=>a.at-b.at);render()}
+function applyPlayers(s){players=s.docs.map(d=>({id:d.id,name:String(d.data().name||'Player').slice(0,20),team:teamNum(d.data().team),at:Number(d.data().at)||0})).sort((a,b)=>a.at-b.at);render();renderChat()}
 async function write(g2){
   if(busy)return false;busy=true;
   g=g2;render();
@@ -252,14 +267,42 @@ async function write(g2){
 function msg(sel,t){const el=$(sel);if(el)el.textContent=t||''}
 function enter(c){
   code=c;location.hash=c;ls.set('cl-last',c);
-  unsubs.forEach(u=>u());
+  unsubs.forEach(u=>u());chat=[];renderChat();
   loadTimer=setTimeout(()=>msg('#homeMsg','Still trying to reach the room…'),10000);
   unsubs=[gameRef().onSnapshot(applyGame,()=>msg('#homeMsg','Lost the connection to this room. Reload to try again.')),
-          playersCol().onSnapshot(applyPlayers,()=>{})];
+          playersCol().onSnapshot(applyPlayers,()=>{}),
+          db.recent('games/'+c+'/chat',60,applyChat,()=>msg('#chatMsg','Chat is unavailable. Check the Firestore rules in the README.'))];
+}
+let chat=[];
+function applyChat(s){chat=s.docs.map(d=>d.data()).reverse();renderChat()}
+function renderChat(){
+  const box=$('#msgs'),near=box.scrollHeight-box.scrollTop-box.clientHeight<60;
+  const teamOf=(g&&g.teamOf)||{};
+  const teamFor=uid=>uid in teamOf?teamNum(teamOf[uid]):(players.find(p=>p.id===uid)||{}).team;
+  box.innerHTML=chat.length?chat.map(m=>{
+    const t=teamFor(m.uid),c=t!=null?TEAM[teamNum(t)].c:'#888';
+    const time=new Date(Number(m.at)||0).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+    return `<li class="${m.uid===pid?'me':''}" style="--c:${c}"><time>${esc(time)}</time><b style="color:${c}">${esc(String(m.name||'Player').slice(0,20))}</b>${esc(String(m.text||'').slice(0,300))}</li>`;
+  }).join(''):'<li class="muted">No messages yet. Say hi!</li>';
+  if(near||chat.at(-1)?.uid===pid)box.scrollTop=box.scrollHeight;
+}
+let sending=false;
+async function sendChat(){
+  const inp=$('#chatText'),text=inp.value.trim();
+  if(!text||sending||!code)return;
+  sending=true;msg('#chatMsg','');
+  const me=players.find(p=>p.id===pid),name=(me&&me.name)||(g&&g.names&&g.names[pid])||myName();
+  try{await db.add('games/'+code+'/chat',{uid:pid,name:String(name).slice(0,20),text:text.slice(0,300),at:Date.now()});inp.value=''}
+  catch(e){msg('#chatMsg','Message not sent. Check the Firestore rules in the README.')}
+  finally{setTimeout(()=>sending=false,500)}
 }
 function showPow(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const p=document.createElement('div');p.className='pow';p.textContent='DOOM!';document.body.append(p);setTimeout(()=>p.remove(),1500)}
 function goHome(){seenLines=null;unsubs.forEach(u=>u());unsubs=[];code=null;g=null;players=[];sel=-1;history.replaceState(null,'',location.pathname+location.search);show('home')}
-function show(id){for(const s of['home','lobby','game'])$('#'+s).hidden=s!==id;$('#roomBar').hidden=id==='home'}
+function show(id){
+  for(const s of['home','lobby','game'])$('#'+s).hidden=s!==id;$('#roomBar').hidden=id==='home';
+  const slot=$(id==='lobby'?'#lobbyChatSlot':'#chatSlot');
+  if(id!=='home'&&$('#chat').parentElement!==slot){slot.append($('#chat'));renderChat()}
+}
 const myName=()=>($('#name').value.trim()||'Player').slice(0,20);
 
 async function createRoom(){
@@ -401,6 +444,7 @@ $('#trade').onclick=()=>{if(!busy&&g.order[g.turn]===pid&&!g.traded)trade()};
 $('#skip').onclick=e=>{
   if(Date.now()<skipArm){skipArm=0;const cur=g.order[g.turn];sel=-1;write(nextState({turn:(g.turn+1)%g.order.length,traded:false},`${g.names[pid]||'Someone'} skipped ${g.names[cur]||'a player'}'s turn`));return}
   skipArm=Date.now()+3000;e.target.textContent='Tap again to skip';setTimeout(()=>{if(Date.now()>=skipArm)e.target.textContent='Skip this turn'},3100)};
+$('#chatForm').onsubmit=e=>{e.preventDefault();sendChat()};
 $('#again').onclick=()=>write(nextState({status:'lobby'},'Back to the lobby'));
 
 renderPreview();
