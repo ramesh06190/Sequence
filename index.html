@@ -15,6 +15,11 @@ h1,h2,.win,.turn{font-family:Bangers,Rubik,sans-serif!important;font-weight:400!
 h1{color:var(--acc);text-shadow:3px 3px 0 #000;font-size:38px!important}
 h2{text-shadow:3px 3px 0 #000}
 .pow{position:fixed;left:50%;top:42%;z-index:20;width:min(70vw,360px);aspect-ratio:1;display:grid;place-items:center;transform:translate(-50%,-50%);background:var(--acc);color:#d7262e;font:400 clamp(56px,12vw,96px) Bangers,sans-serif;text-shadow:4px 4px 0 #000;clip-path:polygon(50% 0,61% 30%,95% 18%,72% 45%,100% 62%,66% 66%,74% 100%,50% 76%,26% 100%,34% 66%,0 62%,28% 45%,5% 18%,39% 30%);pointer-events:none;animation:pow 1.4s ease-out forwards}
+.turnpop{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(10,6,20,.55);padding:16px}
+.turnpop>div{background:#231c38;border:4px solid #000;border-radius:14px;box-shadow:10px 10px 0 var(--c,var(--acc));padding:26px 30px;text-align:center;max-width:380px;width:100%;animation:popin .35s cubic-bezier(.2,1.6,.4,1)}
+.turnpop h2{font-size:clamp(44px,10vw,64px);color:var(--acc);margin:0 0 6px}
+.turnpop p{margin:0 0 18px;color:var(--muted)}
+@keyframes popin{from{transform:scale(.6) rotate(-4deg);opacity:0}}
 @keyframes pow{0%{transform:translate(-50%,-50%) scale(.2) rotate(-12deg)}25%{transform:translate(-50%,-50%) scale(1.1) rotate(4deg)}80%{opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
 button,input,select{font:inherit}
 button{cursor:pointer;min-height:44px;border-radius:10px;border:0;padding:0 18px;font-weight:700}
@@ -149,6 +154,7 @@ details li{margin:4px 0}
     </div>
     <div>
       <div class="panel">
+        <div class="turnpop" id="turnPop" hidden role="alertdialog" aria-labelledby="turnPopTitle"><div><h2 id="turnPopTitle">Your turn!</h2><p id="turnPopText">Pick a card from your hand.</p><button class="btn" id="turnPopOk">Let's go</button></div></div>
         <div id="over" hidden><div class="win" id="winText"></div><button class="btn" id="again">Play again</button></div>
         <div class="turn" id="turn"></div>
         <p class="muted small" id="hint" style="margin:6px 0 12px"></p>
@@ -304,7 +310,17 @@ async function sendChat(){
   finally{setTimeout(()=>sending=false,500)}
 }
 function showPow(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const p=document.createElement('div');p.className='pow';p.textContent='DOOM!';document.body.append(p);setTimeout(()=>p.remove(),1500)}
-function goHome(){seenLines=null;unsubs.forEach(u=>u());unsubs=[];code=null;g=null;players=[];sel=-1;history.replaceState(null,'',location.pathname+location.search);show('home')}
+let wasMyTurn=false,popTimer=0,audio=null,baseTitle=document.title;
+function chime(){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();const t=audio.currentTime;[660,880].forEach((fq,k)=>{const o=audio.createOscillator(),v=audio.createGain();o.type='triangle';o.frequency.value=fq;v.gain.setValueAtTime(0,t+k*.15);v.gain.linearRampToValueAtTime(.18,t+k*.15+.02);v.gain.exponentialRampToValueAtTime(.001,t+k*.15+.4);o.connect(v).connect(audio.destination);o.start(t+k*.15);o.stop(t+k*.15+.45)})}catch(e){}}
+function turnAlert(team,last){
+  const p=$('#turnPop');p.style.setProperty('--c',TEAM[team]?TEAM[team].c:'#ffd23f');
+  $('#turnPopText').textContent=last&&last.card?`Last move: ${cardText(String(last.card))}. Pick a card from your hand.`:'Pick a card from your hand.';
+  p.hidden=false;$('#turnPopOk').focus({preventScroll:true});chime();
+  clearTimeout(popTimer);popTimer=setTimeout(()=>p.hidden=true,5000);
+  if(document.hidden)document.title='▶ Your turn! · '+baseTitle;
+}
+function endTurnAlert(){$('#turnPop').hidden=true;clearTimeout(popTimer);document.title=baseTitle}
+function goHome(){seenLines=null;wasMyTurn=false;endTurnAlert();unsubs.forEach(u=>u());unsubs=[];code=null;g=null;players=[];sel=-1;history.replaceState(null,'',location.pathname+location.search);show('home')}
 function show(id){
   for(const s of['home','lobby','game'])$('#'+s).hidden=s!==id;$('#roomBar').hidden=id==='home';
   const slot=$(id==='lobby'?'#lobbyChatSlot':'#chatSlot');
@@ -369,6 +385,9 @@ function renderGame(){
   const lines=Array.isArray(g.lines)?g.lines:[];
   const L=lockedSet(lines),cur=order[g.turn]||'',playing=g.status==='play';
   const myTurn=playing&&cur===pid,myTeam=pid in teamOf?teamNum(teamOf[pid]):-1;
+  if(myTurn&&!wasMyTurn)turnAlert(myTeam,g.last);
+  if(!myTurn&&wasMyTurn)endTurnAlert();
+  wasMyTurn=myTurn;
   const hand=(g.hands&&Array.isArray(g.hands[pid]))?g.hands[pid]:[];
   if(sel>=hand.length)sel=-1;
   const card=sel>=0?hand[sel]:null;
@@ -451,6 +470,11 @@ $('#trade').onclick=()=>{if(!busy&&g.order[g.turn]===pid&&!g.traded)trade()};
 $('#skip').onclick=e=>{
   if(Date.now()<skipArm){skipArm=0;const cur=g.order[g.turn];sel=-1;write(nextState({turn:(g.turn+1)%g.order.length,traded:false},`${g.names[pid]||'Someone'} skipped ${g.names[cur]||'a player'}'s turn`));return}
   skipArm=Date.now()+3000;e.target.textContent='Tap again to skip';setTimeout(()=>{if(Date.now()>=skipArm)e.target.textContent='Skip this turn'},3100)};
+$('#turnPopOk').onclick=()=>{$('#turnPop').hidden=true;clearTimeout(popTimer)};
+$('#turnPop').onclick=e=>{if(e.target.id==='turnPop'){e.target.hidden=true;clearTimeout(popTimer)}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#turnPop').hidden=true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)document.title=baseTitle});
+document.addEventListener('pointerdown',()=>{try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume()}catch(e){}},{once:true});
 $('#chatForm').onsubmit=e=>{e.preventDefault();sendChat()};
 $('#again').onclick=()=>write(nextState({status:'lobby'},'Back to the lobby'));
 
