@@ -3,14 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Chipline</title>
+<title>Five Dooms</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Rubik:wght@500;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--felt:#0f5132;--felt2:#0a3521;--wood:#7a4a24;--wood2:#5b3418;--ink:#f4f0e6;--muted:#bcd0c3;--card:#fbf8f1;--cink:#1d1d1d;--red:#c62828;--acc:#ffd166}
+:root{color-scheme:dark;--felt2:#120f1c;--wood:#2b2440;--wood2:#0d0a16;--ink:#f6f2ff;--muted:#c9c3dc;--card:#fbf8f1;--cink:#1d1d1d;--red:#c62828;--acc:#ffd23f}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:radial-gradient(ellipse at 50% 20%,#17693f,var(--felt2) 75%) fixed;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+body{margin:0;background:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.6px) 0 0/11px 11px,radial-gradient(ellipse at 50% 10%,#3b2a6b,var(--felt2) 70%) fixed;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
 h1,h2,h3{font-family:Rubik,Inter,sans-serif;line-height:1.05;margin:0}
+h1,h2,.win,.turn{font-family:Bangers,Rubik,sans-serif!important;font-weight:400!important;letter-spacing:1.5px}
+h1{color:var(--acc);text-shadow:3px 3px 0 #000;font-size:38px!important}
+h2{text-shadow:3px 3px 0 #000}
+.pow{position:fixed;left:50%;top:42%;z-index:20;width:min(70vw,360px);aspect-ratio:1;display:grid;place-items:center;transform:translate(-50%,-50%);background:var(--acc);color:#d7262e;font:400 clamp(56px,12vw,96px) Bangers,sans-serif;text-shadow:4px 4px 0 #000;clip-path:polygon(50% 0,61% 30%,95% 18%,72% 45%,100% 62%,66% 66%,74% 100%,50% 76%,26% 100%,34% 66%,0 62%,28% 45%,5% 18%,39% 30%);pointer-events:none;animation:pow 1.4s ease-out forwards}
+@keyframes pow{0%{transform:translate(-50%,-50%) scale(.2) rotate(-12deg)}25%{transform:translate(-50%,-50%) scale(1.1) rotate(4deg)}80%{opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
 button,input,select{font:inherit}
 button{cursor:pointer;min-height:44px;border-radius:10px;border:0;padding:0 18px;font-weight:700}
 button:disabled{opacity:.45;cursor:not-allowed}
@@ -27,7 +32,7 @@ header h1{font-size:30px;font-weight:800}
 main{max-width:1240px;margin:auto;padding:0 clamp(12px,3vw,28px) 40px}
 .grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
-.panel{background:rgba(0,0,0,.26);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:clamp(16px,2.5vw,24px)}
+.panel{background:#231c38;border:3px solid #000;border-radius:8px;box-shadow:5px 5px 0 #000;padding:clamp(16px,2.5vw,24px)}
 .panel+.panel{margin-top:16px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>*{flex:1 1 140px}
 .muted{color:var(--muted)}.small{font-size:14px}
@@ -35,7 +40,7 @@ main{max-width:1240px;margin:auto;padding:0 clamp(12px,3vw,28px) 40px}
 h2{font-size:clamp(28px,4vw,44px);font-weight:800;margin-bottom:10px}
 h3{font-size:19px;font-weight:700;margin-bottom:10px}
 /* board */
-.frame{background:linear-gradient(135deg,var(--wood),var(--wood2));padding:clamp(5px,1.2vw,12px);border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.2);width:min(100%,82vh);margin:auto;container-type:inline-size}
+.frame{background:linear-gradient(135deg,var(--wood),var(--wood2));padding:clamp(5px,1.2vw,12px);border:3px solid #000;border-radius:10px;box-shadow:8px 8px 0 var(--acc),0 20px 50px rgba(0,0,0,.5);width:min(100%,82vh);margin:auto;container-type:inline-size}
 .board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(2px,.5cqi,4px)}
 .cell{position:relative;aspect-ratio:1;background:var(--card);color:var(--cink);border-radius:clamp(3px,.8cqi,7px);padding:0;min-height:0;display:grid;place-items:center;font-weight:700;font-family:Rubik,sans-serif;overflow:hidden;cursor:default}
 .cell .r{position:absolute;top:4%;left:8%;font-size:3.1cqi;line-height:1}
@@ -47,7 +52,7 @@ h3{font-size:19px;font-weight:700;margin-bottom:10px}
 .cell.last{box-shadow:0 0 0 3px #fff}
 .chip{position:absolute;inset:13%;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),transparent 40%),var(--c);box-shadow:0 2px 4px rgba(0,0,0,.45),inset 0 0 0 2px rgba(0,0,0,.18)}
 .chip.lock{box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(0,0,0,.5),0 2px 4px rgba(0,0,0,.4)}
-.chip.lock::after{content:"";position:absolute;inset:32%;border-radius:50%;background:rgba(255,255,255,.75)}
+.chip b{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:3.4cqi;line-height:1;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 .cell.t .chip{animation:pulse 1s infinite alternate}
 @keyframes pulse{to{opacity:.45}}
 /* hand */
@@ -78,8 +83,8 @@ details li{margin:4px 0}
 </head>
 <body>
 <header>
-  <span class="logo"><i style="background:#2f6fed"></i><i style="background:#e0393e"></i><i style="background:#f0b429"></i></span>
-  <h1>Chipline</h1>
+  <span class="logo"><i style="background:#1f8f4e"></i><i style="background:#d7262e"></i><i style="background:#2f6fed"></i></span>
+  <h1>Five Dooms</h1>
   <div class="room" id="roomBar" hidden><span class="muted small">Room</span><span class="code" id="roomCode"></span><button class="ghost" id="copyCode">Copy code</button><button class="ghost" id="leave">Leave</button></div>
 </header>
 <main>
@@ -88,8 +93,8 @@ details li{margin:4px 0}
     <div class="frame"><div class="board" id="preview"></div></div>
     <div>
       <div class="panel">
-        <h2>Five chips in a row wins the table</h2>
-        <p class="muted">Play a card, drop a chip on its matching square, and build lines of five with your team. Everyone opens this page, one person makes a room, the rest join with its code.</p>
+        <h2>Assemble five in a row</h2>
+        <p class="muted">Pick a side: Doom Legion, Vanguard or Nova Crew. Play a card, drop your team's badge on its matching square, and line up five to doom the others. Everyone opens this page, one person makes a room, the rest join with its code.</p>
         <label for="name">Your name</label>
         <input id="name" maxlength="20" autocomplete="nickname" placeholder="Name">
         <div class="row" style="margin-top:14px">
@@ -177,7 +182,7 @@ const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k
 let pid=null;
 
 const SUITS=['S','H','D','C'],SYM={S:'♠',H:'♥',D:'♦',C:'♣'},RANKS=['A','2','3','4','5','6','7','8','9','10','Q','K'];
-const TEAM=[{n:'Blue',c:'#2f6fed'},{n:'Red',c:'#e0393e'},{n:'Gold',c:'#f0b429'}];
+const TEAM=[{n:'Doom Legion',c:'#1f8f4e',g:'☠'},{n:'Vanguard',c:'#d7262e',g:'★'},{n:'Nova Crew',c:'#2f6fed',g:'✦'}];
 const CORNER=new Set([0,9,90,99]),TWO=new Set(['JD','JC']),ONE=new Set(['JS','JH']);
 const rng=seed=>()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const shuffle=(a,R=Math.random)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -189,7 +194,7 @@ const cardText=c=>rank(c)+SYM[suit(c)]+(TWO.has(c)?' (wild)':ONE.has(c)?' (remov
 const cellText=i=>CORNER.has(i)?'corner':rank(BOARD[i])+SYM[suit(BOARD[i])];
 const teamNum=t=>{t=Number(t);return t>=0&&t<3?t|0:0};
 
-let db=null,room=null,code=null,g=null,players=[],unsubs=[],sel=-1,busy=false,skipArm=0,loadTimer=0;
+let seenLines=null,db=null,room=null,code=null,g=null,players=[],unsubs=[],sel=-1,busy=false,skipArm=0,loadTimer=0;
 const gameRef=()=>db.doc('games/'+code);
 const playersCol=()=>db.collection('games/'+code+'/players');
 
@@ -201,7 +206,7 @@ function cellHTML(i,chip,cls){
 function renderPreview(){
   const R=rng(7),demo={};for(let k=0;k<22;k++)demo[Math.floor(R()*100)]=Math.floor(R()*2);
   [44,45,46,47,48].forEach(i=>demo[i]=0);
-  $('#preview').innerHTML=BOARD.map((_,i)=>cellHTML(i,demo[i]!=null&&!CORNER.has(i)?`<i class="chip ${i>=44&&i<=48?'lock':''}" style="--c:${TEAM[demo[i]].c}"></i>`:'','')).join('');
+  $('#preview').innerHTML=BOARD.map((_,i)=>cellHTML(i,demo[i]!=null&&!CORNER.has(i)?`<i class="chip ${i>=44&&i<=48?'lock':''}" style="--c:${TEAM[demo[i]].c}"><b>${TEAM[demo[i]].g}</b></i>`:'','')).join('');
 }
 
 // ---------- rules ----------
@@ -253,7 +258,8 @@ function enter(c){
   unsubs=[gameRef().onSnapshot(applyGame,()=>msg('#homeMsg','Lost the connection to this room. Reload to try again.')),
           playersCol().onSnapshot(applyPlayers,()=>{})];
 }
-function goHome(){unsubs.forEach(u=>u());unsubs=[];code=null;g=null;players=[];sel=-1;history.replaceState(null,'',location.pathname+location.search);show('home')}
+function showPow(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const p=document.createElement('div');p.className='pow';p.textContent='DOOM!';document.body.append(p);setTimeout(()=>p.remove(),1500)}
+function goHome(){seenLines=null;unsubs.forEach(u=>u());unsubs=[];code=null;g=null;players=[];sel=-1;history.replaceState(null,'',location.pathname+location.search);show('home')}
 function show(id){for(const s of['home','lobby','game'])$('#'+s).hidden=s!==id;$('#roomBar').hidden=id==='home'}
 const myName=()=>($('#name').value.trim()||'Player').slice(0,20);
 
@@ -291,7 +297,7 @@ function render(){
   if(!code)return;
   $('#roomCode').textContent=code;
   if(!g){return}
-  if(g.status==='lobby'){show('lobby');renderLobby()}else{show('game');renderGame()}
+  if(g.status==='lobby'){seenLines=null;show('lobby');renderLobby()}else{show('game');renderGame()}
 }
 function renderLobby(){
   $('#lobbyCode').textContent=code;
@@ -308,6 +314,7 @@ function renderLobby(){
   $('#start').disabled=!me||empty||!!stray.length||players.length>12;
 }
 function renderGame(){
+  const nl=Array.isArray(g.lines)?g.lines.length:0;if(seenLines!==null&&nl>seenLines)showPow();seenLines=nl;
   const order=Array.isArray(g.order)?g.order:[],names=g.names||{},teamOf=g.teamOf||{};
   const chips=Array.isArray(g.chips)?g.chips.map(Number):Array(100).fill(-1);
   const lines=Array.isArray(g.lines)?g.lines:[];
@@ -319,7 +326,7 @@ function renderGame(){
   const T=new Set(myTurn&&card?targets(card,chips,lines,myTeam):[]);
   const last=g.last&&Number.isInteger(g.last.cell)?g.last.cell:-1;
   $('#board').innerHTML=BOARD.map((_,i)=>{
-    const ch=chips[i]>=0?`<i class="chip ${L.has(i)?'lock':''}" style="--c:${TEAM[teamNum(chips[i])].c}"></i>`:'';
+    const ch=chips[i]>=0?`<i class="chip ${L.has(i)?'lock':''}" style="--c:${TEAM[teamNum(chips[i])].c}"><b>${TEAM[teamNum(chips[i])].g}</b></i>`:'';
     return cellHTML(i,ch,(T.has(i)?' t':'')+(i===last?' last':''));
   }).join('');
   $('#hand').innerHTML=hand.map((c,k)=>{

@@ -1,6 +1,6 @@
-# Chipline
+# Five Dooms
 
-An online team card game for 2 to 12 players. Play a card, place a chip on its matching square of the 10 by 10 board, and make lines of five with your team. It's a static site that runs on GitHub Pages and uses Firebase Firestore to keep every player's screen in sync.
+An online comic-style team card game for 2 to 12 players. Three original teams, Doom Legion, Vanguard and Nova Crew, play cards to place badges on matching squares of a 10 by 10 board and race to make lines of five. It's a static site that runs on GitHub Pages and uses Firebase Firestore to keep every player's screen in sync.
 
 ## Setup (about 10 minutes, one time)
 
@@ -13,17 +13,17 @@ An online team card game for 2 to 12 players. Play a card, place a chip on its m
 6. Paste those values into `firebase-config.js`.
 
 ### 2. Publish on GitHub Pages
-1. Create an empty repository on GitHub, for example `chipline`.
+1. The repository is https://github.com/ramesh06190/Sequence
 2. Push this folder:
    ```
-   git remote add origin https://github.com/YOUR_USER/chipline.git
+   git remote add origin https://github.com/ramesh06190/Sequence.git
    git push -u origin main
    ```
 3. On GitHub, open the repo's **Settings > Pages**. Under **Build and deployment**, choose **Deploy from a branch**, branch `main`, folder `/ (root)`, then click **Save**.
-4. After a minute the site is live at `https://YOUR_USER.github.io/chipline/`.
+4. After a minute the site is live at `https://ramesh06190.github.io/Sequence/`.
 
 ### 3. Allow your Pages domain in Firebase
-In Firebase, open **Authentication > Settings > Authorized domains** and add `YOUR_USER.github.io`. Without this step, sign-in fails on the live site.
+In Firebase, open **Authentication > Settings > Authorized domains** and add `ramesh06190.github.io`. Without this step, sign-in fails on the live site.
 
 ## Playing
 1. One person opens the site, enters a name and clicks **Create room**.
