@@ -42,9 +42,9 @@ h3{font-size:19px;font-weight:700;margin-bottom:10px}
 /* board */
 .frame{background:linear-gradient(135deg,var(--wood),var(--wood2));padding:clamp(5px,1.2vw,12px);border:3px solid #000;border-radius:10px;box-shadow:8px 8px 0 var(--acc),0 20px 50px rgba(0,0,0,.5);width:min(100%,82vh);margin:auto;container-type:inline-size}
 .board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(2px,.5cqi,4px)}
-.cell{position:relative;aspect-ratio:1;background:var(--card);color:var(--cink);border-radius:clamp(3px,.8cqi,7px);padding:0;min-height:0;display:grid;place-items:center;font-weight:700;font-family:Rubik,sans-serif;overflow:hidden;cursor:default}
-.cell .r{position:absolute;top:4%;left:8%;font-size:3.1cqi;line-height:1}
-.cell .s{font-size:4.6cqi;line-height:1;margin-top:18%}
+.cell{position:relative;aspect-ratio:1;background:linear-gradient(#fff,#f4f1ea);color:var(--cink);border-radius:clamp(3px,.8cqi,7px);padding:0;min-height:0;display:grid;place-items:center;font-weight:700;font-family:Rubik,sans-serif;overflow:hidden;cursor:default;box-shadow:inset 0 0 0 1px #cfc8b8}
+.cell .r,.cell .r2{position:absolute;top:5%;left:7%;font-size:2.4cqi;line-height:.95;text-align:center;display:flex;flex-direction:column;align-items:center}.cell .r2{top:auto;left:auto;bottom:5%;right:7%;transform:rotate(180deg)}
+.cell .s{font-size:4.4cqi;line-height:1}.cell .s.fc{font-size:4.8cqi}
 .cell.red{color:var(--red)}
 .cell .free{font-size:5.5cqi;color:#b07d2a}
 .cell.free{background:#f2e3bf}
@@ -56,10 +56,13 @@ h3{font-size:19px;font-weight:700;margin-bottom:10px}
 @keyframes pulse{to{opacity:.45}}
 /* hand */
 .hand{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
-.pc{width:68px;height:96px;padding:6px;border-radius:10px;background:var(--card);color:var(--cink);display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;font-family:Rubik,sans-serif;box-shadow:0 6px 14px rgba(0,0,0,.35);transition:transform .15s}
+.pc{position:relative;width:76px;height:108px;padding:0;border-radius:9px;background:linear-gradient(#fff,#f4f1ea);color:var(--cink);display:grid;place-items:center;font-family:Rubik,sans-serif;box-shadow:inset 0 0 0 1px #cfc8b8,0 6px 14px rgba(0,0,0,.35);transition:transform .15s}
 .pc.red{color:var(--red)}
-.pc b{font-size:22px;line-height:1}.pc span{font-size:30px;line-height:1;align-self:center}
-.pc em{font:600 11px Inter,sans-serif;font-style:normal;color:#555;align-self:center}
+.pc .ix{position:absolute;top:6px;left:7px;display:flex;flex-direction:column;align-items:center;font-size:17px;line-height:.95;font-weight:700}.pc .ix.bot{top:auto;left:auto;bottom:6px;right:7px;transform:rotate(180deg)}
+.pc .mid{font-size:38px;line-height:1}.pc .mid.fc{font-size:30px;border:1.5px solid currentColor;border-radius:5px;padding:8px 6px;background:rgba(0,0,0,.03)}
+.pc .eyes{display:flex;flex-direction:column;align-items:center;gap:2px;border:1.5px solid currentColor;border-radius:5px;padding:6px 5px;font-size:14px;font-weight:700}
+.eye{width:22px;height:13px;display:block}.eyes span{display:flex;gap:3px}
+.pc em{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);font:700 11px Inter,sans-serif;font-style:normal;color:#fff;background:#555;border-radius:6px;padding:1px 6px}
 .pc.sel{transform:translateY(-10px);box-shadow:0 0 0 3px var(--acc),0 10px 20px rgba(0,0,0,.4)}
 .pc.dead{opacity:.6}
 .turn{font:700 20px Rubik,sans-serif;display:flex;align-items:center;gap:10px}
@@ -114,8 +117,8 @@ details li{margin:4px 0}
       <div class="panel"><details><summary>How to play</summary><ul class="small">
         <li>Teams take turns in order. On your turn pick a card from your hand, then tap a matching square on the board. You draw a new card automatically.</li>
         <li>Every card except Jacks appears twice on the board. The four corners are free squares that count for every team.</li>
-        <li>J♦ and J♣ are wild: place a chip on any open square.</li>
-        <li>J♠ and J♥ remove one opponent chip that is not part of a finished line.</li>
+        <li>Two-eyed Jacks (J♦ J♣) are wild: place a chip on any open square.</li>
+        <li>One-eyed Jacks (J♠ J♥) remove one opponent chip that is not part of a finished line.</li>
         <li>A card whose two squares are both taken is dead. Trade it once per turn, then play.</li>
         <li>Lines of five go across, down or diagonally. Two lines can share one chip. The first team to reach the target number of lines wins.</li>
       </ul></details></div>
@@ -204,7 +207,11 @@ const BOARD=(()=>{const c=[];for(let k=0;k<2;k++)for(const s of SUITS)for(const 
 const fullDeck=()=>{const d=[];for(let k=0;k<2;k++)for(const s of SUITS)for(const r of [...RANKS,'J'])d.push(r+s);return shuffle(d)};
 const handSize=()=>7;
 const suit=c=>c.slice(-1),rank=c=>c.slice(0,-1),isRed=c=>/[HD]$/.test(c);
-const cardText=c=>rank(c)+SYM[suit(c)]+(TWO.has(c)?' (wild)':ONE.has(c)?' (remove)':'');
+const cardText=c=>rank(c)+SYM[suit(c)]+(TWO.has(c)?' (two-eyed Jack)':ONE.has(c)?' (one-eyed Jack)':'');
+const EYE='<svg class="eye" viewBox="0 0 24 14" aria-hidden="true"><path d="M1 7C5 1 19 1 23 7C19 13 5 13 1 7Z" fill="#fff" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="7" r="3.4" fill="currentColor"/><circle cx="13.2" cy="5.8" r="1" fill="#fff"/></svg>';
+const CROWN={Q:'♛',K:'♚'};
+const idx=c=>`${rank(c)}<span>${SYM[suit(c)]}</span>`;
+function center(c){if(TWO.has(c))return `<span class="eyes" aria-label="two-eyed Jack"><span>${EYE}${EYE}</span>J</span>`;if(ONE.has(c))return `<span class="eyes" aria-label="one-eyed Jack"><span>${EYE}</span>J</span>`;if(CROWN[rank(c)])return `<span class="mid fc">${CROWN[rank(c)]}</span>`;return `<span class="mid">${SYM[suit(c)]}</span>`}
 const cellText=i=>CORNER.has(i)?'corner':rank(BOARD[i])+SYM[suit(BOARD[i])];
 const teamNum=t=>{t=Number(t);return t>=0&&t<3?t|0:0};
 
@@ -214,7 +221,7 @@ const playersCol=()=>db.collection('games/'+code+'/players');
 
 function cellHTML(i,chip,cls){
   const c=BOARD[i];
-  const face=c==='FREE'?'<span class="free">★</span>':`<span class="r">${rank(c)}</span><span class="s">${SYM[suit(c)]}</span>`;
+  const face=c==='FREE'?'<span class="free">★</span>':`<span class="r">${idx(c)}</span><span class="s ${CROWN[rank(c)]?'fc':''}">${CROWN[rank(c)]||SYM[suit(c)]}</span><span class="r2">${idx(c)}</span>`;
   return `<button class="cell ${c==='FREE'?'free':''} ${c!=='FREE'&&isRed(c)?'red':''} ${cls}" data-i="${i}" aria-label="${cellText(i)}" tabindex="${cls.includes(' t')||cls.startsWith('t')?0:-1}">${face}${chip}</button>`;
 }
 function renderPreview(){
@@ -373,14 +380,14 @@ function renderGame(){
   }).join('');
   $('#hand').innerHTML=hand.map((c,k)=>{
     const dead=!TWO.has(c)&&!ONE.has(c)&&!targets(c,chips,lines,myTeam).length;
-    return `<button class="pc ${isRed(c)?'red':''} ${k===sel?'sel':''} ${dead?'dead':''}" data-k="${k}" aria-pressed="${k===sel}"><b>${esc(rank(c))}</b><span>${SYM[suit(c)]||''}</span><em>${TWO.has(c)?'wild':ONE.has(c)?'remove':dead?'dead':''}</em></button>`;
+    return `<button class="pc ${isRed(c)?'red':''} ${k===sel?'sel':''} ${dead?'dead':''}" data-k="${k}" aria-pressed="${k===sel}" aria-label="${cardText(c)}"><span class="ix">${idx(c)}</span>${center(c)}<span class="ix bot">${idx(c)}</span>${dead?'<em>dead</em>':''}</button>`;
   }).join('');
   const cn=esc(names[cur]||'Someone'),ct=TEAM[teamNum(teamOf[cur])];
   $('#over').hidden=playing;
   if(!playing){const w=TEAM[teamNum(g.winner)];$('#winText').innerHTML=`<span style="color:${w.c}">${w.n}</span> wins!`}
   $('#turn').className='turn'+(myTurn?' mine':'');
   $('#turn').innerHTML=!playing?'':myTurn?`<span class="dot" style="background:${TEAM[myTeam].c}"></span>Your turn`:`<span class="dot" style="background:${ct.c}"></span>${cn}'s turn`;
-  $('#hint').textContent=!playing?'Same players, new deal.':myTeam<0?'You are watching this game.':myTurn?(card?(TWO.has(card)?'Tap any open square.':ONE.has(card)?(T.size?'Tap an opponent chip to remove it.':'No chips to remove right now.'):T.size?'Tap a highlighted square.':'This card is dead. Trade it for a new one.'):'Pick a card from your hand.'):'Wait for your turn. You can look over your hand.';
+  $('#hint').textContent=!playing?'Same players, new deal.':myTeam<0?'You are watching this game.':myTurn?(card?(TWO.has(card)?'Two-eyed Jack: tap any open square.':ONE.has(card)?(T.size?'One-eyed Jack: tap an opponent chip to remove it.':'No chips to remove right now.'):T.size?'Tap a highlighted square.':'This card is dead. Trade it for a new one.'):'Pick a card from your hand.'):'Wait for your turn. You can look over your hand.';
   $('#trade').hidden=!(myTurn&&card&&!TWO.has(card)&&!ONE.has(card)&&!T.size&&!g.traded);
   $('#skip').hidden=!(playing&&!myTurn&&myTeam>=0);
   if(Date.now()>skipArm)$('#skip').textContent='Skip this turn';
