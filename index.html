@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Five Dooms</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Playfair+Display:wght@700;900&family=Rubik:wght@500;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Rubik:wght@500;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--felt2:#120f1c;--wood:#2b2440;--wood2:#0d0a16;--ink:#f6f2ff;--muted:#c9c3dc;--card:#fbf8f1;--cink:#1d1d1d;--red:#c62828;--acc:#ffd23f}
 *{box-sizing:border-box;min-width:0}
@@ -47,12 +47,13 @@ h3{font-size:19px;font-weight:700;margin-bottom:10px}
 /* board */
 .frame{background:linear-gradient(135deg,var(--wood),var(--wood2));padding:clamp(5px,1.2vw,12px);border:3px solid #000;border-radius:10px;box-shadow:8px 8px 0 var(--acc),0 20px 50px rgba(0,0,0,.5);width:min(100%,82vh);margin:auto;container-type:inline-size}
 .board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(2px,.5cqi,4px)}
-.cell{position:relative;aspect-ratio:1;background:linear-gradient(160deg,#fffdf8,#f1eadb);color:var(--cink);border-radius:clamp(3px,.8cqi,7px);padding:0;min-height:0;display:grid;place-items:center;font-weight:700;font-family:"Playfair Display",Georgia,serif;overflow:hidden;cursor:default;box-shadow:inset 0 0 0 1px #c9bfa8}
-.cell::before{content:"";position:absolute;inset:6%;border:1px solid rgba(120,95,40,.28);border-radius:clamp(2px,.5cqi,5px);pointer-events:none}
-.cell .r,.cell .r2{position:absolute;top:6%;left:9%;font-size:2.4cqi;line-height:.9;text-align:center;display:flex;flex-direction:column;align-items:center}.cell .r2{top:auto;left:auto;bottom:6%;right:9%;transform:rotate(180deg)}
-.cell .s{font-size:4.2cqi;line-height:1}.cell .s.fc{font-size:4.4cqi;filter:drop-shadow(0 1px 0 rgba(0,0,0,.15))}
-.cell.face{background:linear-gradient(160deg,#fff6dc,#ecd08a)}.cell.face::before{border-color:rgba(140,100,20,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)}
-.cell .s.ace{width:4.6cqi;height:4.6cqi;border-radius:50%;display:grid;place-items:center;font-size:3cqi;box-shadow:0 0 0 1px currentColor,0 0 0 2px #fff,0 0 0 3px currentColor}
+.cell{position:relative;aspect-ratio:1;background:#fff;color:var(--cink);border-radius:clamp(3px,.8cqi,7px);padding:0;min-height:0;display:grid;place-items:center;font-weight:700;font-family:"Times New Roman",Times,Georgia,serif;overflow:hidden;cursor:default;box-shadow:inset 0 0 0 1px #c8c8c8}
+
+.cell .r,.cell .r2{position:absolute;top:5%;left:7%;font-size:2.7cqi;line-height:.85;letter-spacing:-.15cqi;text-align:center;display:flex;flex-direction:column;align-items:center}.cell .r2{top:auto;left:auto;bottom:5%;right:7%;transform:rotate(180deg)}
+.cell .s{font-size:4.6cqi;line-height:1}.cell .s.ace{font-size:5.8cqi}
+.cell .art{position:absolute;inset:6% 7% 6% 27%}.cell .art svg{width:100%;height:100%;display:block}
+
+
 .cell.red{color:var(--red)}
 .cell .free{font-size:5.5cqi;color:#8a5a12;text-shadow:0 1px 0 rgba(255,255,255,.6)}
 .cell.free{background:radial-gradient(circle,#fbe7a6,#d9a93c)}
@@ -64,16 +65,17 @@ h3{font-size:19px;font-weight:700;margin-bottom:10px}
 @keyframes pulse{to{opacity:.45}}
 /* hand */
 .hand{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
-.pc{position:relative;width:84px;height:120px;padding:0;border-radius:9px;background:linear-gradient(160deg,#fffdf8,#f1eadb);color:var(--cink);display:grid;place-items:center;font-family:"Playfair Display",Georgia,serif;box-shadow:inset 0 0 0 1px #c9bfa8,0 6px 14px rgba(0,0,0,.35);transition:transform .15s}
-.pc::before{content:"";position:absolute;inset:4px;border:1px solid rgba(120,95,40,.28);border-radius:6px;pointer-events:none}
-.pc.red{color:var(--red)}
-.pc .ix{position:absolute;top:7px;left:6px;letter-spacing:-1.5px;display:flex;flex-direction:column;align-items:center;font-size:17px;line-height:.9;font-weight:900;z-index:1}.pc .ix.bot{top:auto;left:auto;bottom:7px;right:7px;transform:rotate(180deg)}
-.pips{position:absolute;inset:20px 28px}.pips i{position:absolute;font-style:normal;font-size:15px;line-height:1;transform:translate(-50%,-50%)}.pips i.up{transform:translate(-50%,-50%) rotate(180deg)}
-.ace{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-size:34px;box-shadow:0 0 0 1.5px currentColor,0 0 0 4px #fffdf8,0 0 0 5px currentColor;background:radial-gradient(circle,#fff,#f6efe0)}
-.fp{position:absolute;inset:20px 17px;border-radius:4px;background:linear-gradient(160deg,#fff6dc,#e7c46e);box-shadow:inset 0 0 0 1.5px currentColor,inset 0 0 0 3.5px #fff6dc,inset 0 0 0 4.5px currentColor;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
-.fp .fc{font-size:30px;line-height:1;filter:drop-shadow(0 1px 0 rgba(0,0,0,.2))}.fp .fs{font-size:15px;line-height:1}.fp .fl{font:900 9px "Playfair Display",serif;line-height:1;letter-spacing:.8px}
+.pc{position:relative;width:84px;height:120px;padding:0;border-radius:8px;background:#fff;color:var(--cink);display:grid;place-items:center;font-family:"Times New Roman",Times,Georgia,serif;box-shadow:inset 0 0 0 1px #c8c8c8,0 6px 14px rgba(0,0,0,.35);transition:transform .15s}
 
-.fp .eyes{display:flex;gap:3px}
+.pc.red{color:var(--red)}
+.pc .ix{position:absolute;top:6px;left:5px;letter-spacing:-1.5px;display:flex;flex-direction:column;align-items:center;font-size:20px;line-height:.85;font-weight:700;z-index:1}.pc .ix.bot{top:auto;left:auto;bottom:6px;right:5px;transform:rotate(180deg)}
+.pc .ix .eye{width:12px;height:7px;margin-top:2px}
+.pips{position:absolute;inset:20px 28px}.pips i{position:absolute;font-style:normal;font-size:15px;line-height:1;transform:translate(-50%,-50%)}.pips i.up{transform:translate(-50%,-50%) rotate(180deg)}
+.ace{font-size:46px;line-height:1}.ace.sp{font-size:64px}
+.fp{position:absolute;inset:8px 9px 8px 21px}.fp svg{width:100%;height:100%;display:block}
+
+
+
 .eye{width:22px;height:13px;display:block}.eyes span{display:flex;gap:3px}
 .pc em{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);font:700 11px Inter,sans-serif;font-style:normal;color:#fff;background:#555;border-radius:6px;padding:1px 6px}
 .pc.sel{transform:translateY(-10px);box-shadow:0 0 0 3px var(--acc),0 10px 20px rgba(0,0,0,.4)}
@@ -235,15 +237,36 @@ const cardText=c=>rank(c)+SYM[suit(c)]+(TWO.has(c)?' (two-eyed Jack)':ONE.has(c)
 const EYE='<svg class="eye" viewBox="0 0 24 14" aria-hidden="true"><path d="M1 7C5 1 19 1 23 7C19 13 5 13 1 7Z" fill="#fff" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="7" r="3.4" fill="currentColor"/><circle cx="13.2" cy="5.8" r="1" fill="#fff"/></svg>';
 const CROWN={Q:'♛',K:'♚'};
 const idx=c=>`${rank(c)}<span>${SYM[suit(c)]}</span>`;
+const idxHand=c=>idx(c)+(TWO.has(c)?EYE+EYE:ONE.has(c)?EYE:'');
+// Classic double-ended court card, drawn as SVG: the top half is mirrored for the bottom half
+function court(c){
+  const r=rank(c),st=suit(c),Y='#f2c230',SK='#fbe0c0',K='#111',B='#1f4fa3',RD='#c62828';
+  const robe=(st==='S'||st==='D')?RD:B,alt=robe===RD?B:RD,pc=isRed(c)?RD:K,profile=ONE.has(c);
+  const hat=r==='K'?`<path d="M19 13L19 4L23 8L26.5 2L30 7L33.5 2L37 8L41 4L41 13Z" fill="${Y}" stroke="${K}" stroke-width=".7"/><rect x="19" y="11" width="22" height="3" fill="${alt}" stroke="${K}" stroke-width=".5"/><circle cx="30" cy="7.5" r="1.3" fill="${alt}"/>`
+    :r==='Q'?`<path d="M21 13L22 6L26 9L30 4L34 9L38 6L39 13Z" fill="${Y}" stroke="${K}" stroke-width=".7"/><circle cx="30" cy="4" r="1.6" fill="${alt}" stroke="${K}" stroke-width=".4"/><path d="M21 13Q17 24 18 33L22 33Q21 22 24 14Z M39 13Q43 24 42 33L38 33Q39 22 36 14Z" fill="${alt}" stroke="${K}" stroke-width=".5"/>`
+    :`<path d="M19 14Q27 1 43 8L41 14Z" fill="${alt}" stroke="${K}" stroke-width=".7"/><rect x="19" y="12" width="23" height="3" fill="${Y}" stroke="${K}" stroke-width=".5"/>`;
+  const hair=`<path d="M22 15Q19 24 21 31L25 31L24.5 16Z M38 15Q41 24 39 31L35 31L35.5 16Z" fill="${Y}" stroke="${K}" stroke-width=".6"/><path d="M22 20h2.5M21.5 24h3M22 28h2.5M35.5 20h2.5M35.5 24h3M35.5 28h2.5" stroke="${K}" stroke-width=".35"/>`;
+  const face=profile
+    ?`<path d="M24.5 15L35.5 15L35.5 19L38.6 23.2L35.5 24L35.5 29.5Q30 32 24.5 29.5Z" fill="${SK}" stroke="${K}" stroke-width=".7"/><ellipse cx="32.4" cy="19.6" rx="1.3" ry=".9" fill="#fff" stroke="${K}" stroke-width=".4"/><circle cx="33" cy="19.6" r=".6"/><path d="M30.5 18h3.5" stroke="${K}" stroke-width=".4"/><path d="M33 26.8h2.4" stroke="#b33" stroke-width=".8"/>`
+    :`<ellipse cx="30" cy="22" rx="6" ry="7.6" fill="${SK}" stroke="${K}" stroke-width=".7"/><path d="M26 18.3h2.6M31.4 18.3h2.6" stroke="${K}" stroke-width=".4"/><ellipse cx="27.4" cy="20.2" rx="1.2" ry=".8" fill="#fff" stroke="${K}" stroke-width=".35"/><ellipse cx="32.6" cy="20.2" rx="1.2" ry=".8" fill="#fff" stroke="${K}" stroke-width=".35"/><circle cx="27.4" cy="20.2" r=".55"/><circle cx="32.6" cy="20.2" r=".55"/><path d="M30 21v3.6h-1.2" fill="none" stroke="${K}" stroke-width=".45"/><path d="M28.2 27h3.6" stroke="#b33" stroke-width=".8"/>`;
+  const beard=r==='K'?`<path d="M24.5 26Q30 37 35.5 26Q34 31 30 31.5Q26 31 24.5 26Z" fill="${Y}" stroke="${K}" stroke-width=".5"/>`:r==='J'?`<path d="${profile?'M33 25.5Q35 25 36 26':'M27 25.6Q30 24.6 33 25.6'}" fill="none" stroke="${K}" stroke-width=".7"/>`:'';
+  const body=`<path d="M7 45L9 36Q13 31 22 30L38 30Q47 31 51 36L53 45Z" fill="${robe}" stroke="${K}" stroke-width=".8"/><path d="M22 30L26 45L34 45L38 30Z" fill="${Y}" stroke="${K}" stroke-width=".6"/><path d="M27 33h6M27.6 36h4.8M28.2 39h3.6M28.8 42h2.4" stroke="${alt}" stroke-width="1.3"/><path d="M9 40Q15 37.5 22 41M38 41Q45 37.5 51 40" fill="none" stroke="${Y}" stroke-width="1.6"/><path d="M12 44l3-4l3 4M42 44l3-4l3 4" fill="none" stroke="${K}" stroke-width=".4"/>`;
+  const item=r==='K'?`<path d="M48 44L50 13" stroke="#9aa3ad" stroke-width="1.7"/><path d="M45.6 17.2h7.6" stroke="${Y}" stroke-width="1.8"/><circle cx="50.3" cy="12" r="1.1" fill="${Y}" stroke="${K}" stroke-width=".3"/>`
+    :r==='Q'?`<path d="M12 43L14.5 27" stroke="#2a7a2a" stroke-width="1"/><circle cx="14.6" cy="26" r="2.4" fill="${alt}" stroke="${K}" stroke-width=".4"/><circle cx="14.6" cy="26" r=".9" fill="${Y}"/>`
+    :`<path d="M49 44L47 11" stroke="#8a5a12" stroke-width="1.3"/><path d="M47 10.5l-3.2 4.2l3.2 2.2l3.2-2.2Z" fill="${Y}" stroke="${K}" stroke-width=".5"/>`;
+  const pip=`<text x="8.5" y="12.5" font-size="10" text-anchor="middle" fill="${pc}" font-family="Times New Roman,serif">${SYM[st]}</text>`;
+  const half=body+hair+face+beard+hat+item+pip;
+  return `<svg viewBox="0 0 60 90" aria-hidden="true"><rect x=".75" y=".75" width="58.5" height="88.5" fill="#fff" stroke="${B}" stroke-width="1.5"/><g>${half}</g><g transform="rotate(180 30 45)">${half}</g><path d="M1.5 45H58.5" stroke="${B}" stroke-width=".6"/></svg>`;
+}
 const C4=[[0,0],[100,0],[0,100],[100,100]],C6=[...C4,[0,50],[100,50]],C8=[[0,0],[100,0],[0,33.3],[100,33.3],[0,66.7],[100,66.7],[0,100],[100,100]];
 const PIPS={2:[[50,0],[50,100]],3:[[50,0],[50,50],[50,100]],4:C4,5:[...C4,[50,50]],6:C6,7:[...C6,[50,25]],8:[...C6,[50,25],[50,75]],9:[...C8,[50,50]],10:[...C8,[50,16.7],[50,83.3]]};
 const NAMES={J:'Jack',Q:'Queen',K:'King'};
 function center(c){
   const r=rank(c),sy=SYM[suit(c)];
-  if(TWO.has(c))return `<span class="fp"><span class="eyes">${EYE}${EYE}</span><span class="fs">${sy}</span><span class="fl">JACK</span></span>`;
-  if(ONE.has(c))return `<span class="fp"><span class="eyes">${EYE}</span><span class="fs">${sy}</span><span class="fl">JACK</span></span>`;
-  if(CROWN[r])return `<span class="fp"><span class="fc">${CROWN[r]}</span><span class="fs">${sy}</span><span class="fl">${NAMES[r].toUpperCase()}</span></span>`;
-  if(r==='A')return `<span class="ace">${sy}</span>`;
+  if(r==='J'||CROWN[r])return `<span class="fp">${court(c)}</span>`;
+
+
+  if(r==='A')return `<span class="ace ${suit(c)==='S'?'sp':''}">${sy}</span>`;
   return `<span class="pips">${(PIPS[r]||[]).map(([x,y])=>`<i class="${y>50?'up':''}" style="left:${x}%;top:${y}%">${sy}</i>`).join('')}</span>`;
 }
 const cellText=i=>CORNER.has(i)?'corner':rank(BOARD[i])+SYM[suit(BOARD[i])];
@@ -255,7 +278,7 @@ const playersCol=()=>db.collection('games/'+code+'/players');
 
 function cellHTML(i,chip,cls){
   const c=BOARD[i];
-  const face=c==='FREE'?'<span class="free">★</span>':`<span class="r">${idx(c)}</span><span class="s ${CROWN[rank(c)]?'fc':rank(c)==='A'?'ace':''}">${CROWN[rank(c)]||SYM[suit(c)]}</span><span class="r2">${idx(c)}</span>`;
+  const face=c==='FREE'?'<span class="free">★</span>':CROWN[rank(c)]?`<span class="r">${idx(c)}</span><span class="art">${court(c)}</span>`:`<span class="r">${idx(c)}</span><span class="s ${rank(c)==='A'?'ace':''}">${SYM[suit(c)]}</span><span class="r2">${idx(c)}</span>`;
   return `<button class="cell ${c==='FREE'?'free':''} ${c!=='FREE'&&isRed(c)?'red':''} ${c!=='FREE'&&CROWN[rank(c)]?'face':''} ${cls}" data-i="${i}" aria-label="${cellText(i)}" tabindex="${cls.includes(' t')||cls.startsWith('t')?0:-1}">${face}${chip}</button>`;
 }
 function renderPreview(){
@@ -428,7 +451,7 @@ function renderGame(){
   }).join('');
   $('#hand').innerHTML=hand.map((c,k)=>{
     const dead=!TWO.has(c)&&!ONE.has(c)&&!targets(c,chips,lines,myTeam).length;
-    return `<button class="pc ${isRed(c)?'red':''} ${k===sel?'sel':''} ${dead?'dead':''}" data-k="${k}" aria-pressed="${k===sel}" aria-label="${cardText(c)}"><span class="ix">${idx(c)}</span>${center(c)}<span class="ix bot">${idx(c)}</span>${dead?'<em>dead</em>':''}</button>`;
+    return `<button class="pc ${isRed(c)?'red':''} ${k===sel?'sel':''} ${dead?'dead':''}" data-k="${k}" aria-pressed="${k===sel}" aria-label="${cardText(c)}"><span class="ix">${idxHand(c)}</span>${center(c)}<span class="ix bot">${idx(c)}</span>${dead?'<em>dead</em>':''}</button>`;
   }).join('');
   const cn=esc(names[cur]||'Someone'),ct=TEAM[teamNum(teamOf[cur])];
   $('#over').hidden=playing;
