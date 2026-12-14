@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Five Dooms</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Rubik:wght@500;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Playfair+Display:wght@700;900&family=Rubik:wght@500;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--felt2:#120f1c;--wood:#2b2440;--wood2:#0d0a16;--ink:#f6f2ff;--muted:#c9c3dc;--card:#fbf8f1;--cink:#1d1d1d;--red:#c62828;--acc:#ffd23f}
 *{box-sizing:border-box;min-width:0}
@@ -47,12 +47,15 @@ h3{font-size:19px;font-weight:700;margin-bottom:10px}
 /* board */
 .frame{background:linear-gradient(135deg,var(--wood),var(--wood2));padding:clamp(5px,1.2vw,12px);border:3px solid #000;border-radius:10px;box-shadow:8px 8px 0 var(--acc),0 20px 50px rgba(0,0,0,.5);width:min(100%,82vh);margin:auto;container-type:inline-size}
 .board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(2px,.5cqi,4px)}
-.cell{position:relative;aspect-ratio:1;background:linear-gradient(#fff,#f4f1ea);color:var(--cink);border-radius:clamp(3px,.8cqi,7px);padding:0;min-height:0;display:grid;place-items:center;font-weight:700;font-family:Rubik,sans-serif;overflow:hidden;cursor:default;box-shadow:inset 0 0 0 1px #cfc8b8}
-.cell .r,.cell .r2{position:absolute;top:5%;left:7%;font-size:2.4cqi;line-height:.95;text-align:center;display:flex;flex-direction:column;align-items:center}.cell .r2{top:auto;left:auto;bottom:5%;right:7%;transform:rotate(180deg)}
-.cell .s{font-size:4.4cqi;line-height:1}.cell .s.fc{font-size:4.8cqi}
+.cell{position:relative;aspect-ratio:1;background:linear-gradient(160deg,#fffdf8,#f1eadb);color:var(--cink);border-radius:clamp(3px,.8cqi,7px);padding:0;min-height:0;display:grid;place-items:center;font-weight:700;font-family:"Playfair Display",Georgia,serif;overflow:hidden;cursor:default;box-shadow:inset 0 0 0 1px #c9bfa8}
+.cell::before{content:"";position:absolute;inset:6%;border:1px solid rgba(120,95,40,.28);border-radius:clamp(2px,.5cqi,5px);pointer-events:none}
+.cell .r,.cell .r2{position:absolute;top:6%;left:9%;font-size:2.4cqi;line-height:.9;text-align:center;display:flex;flex-direction:column;align-items:center}.cell .r2{top:auto;left:auto;bottom:6%;right:9%;transform:rotate(180deg)}
+.cell .s{font-size:4.2cqi;line-height:1}.cell .s.fc{font-size:4.4cqi;filter:drop-shadow(0 1px 0 rgba(0,0,0,.15))}
+.cell.face{background:linear-gradient(160deg,#fff6dc,#ecd08a)}.cell.face::before{border-color:rgba(140,100,20,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)}
+.cell .s.ace{width:4.6cqi;height:4.6cqi;border-radius:50%;display:grid;place-items:center;font-size:3cqi;box-shadow:0 0 0 1px currentColor,0 0 0 2px #fff,0 0 0 3px currentColor}
 .cell.red{color:var(--red)}
-.cell .free{font-size:5.5cqi;color:#b07d2a}
-.cell.free{background:#f2e3bf}
+.cell .free{font-size:5.5cqi;color:#8a5a12;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.cell.free{background:radial-gradient(circle,#fbe7a6,#d9a93c)}
 .cell.t{cursor:pointer;box-shadow:0 0 0 3px var(--acc),0 0 18px var(--acc);z-index:1}
 .cell.last{box-shadow:0 0 0 3px #fff}
 .chip{position:absolute;inset:9%;border-radius:50%;background:radial-gradient(circle at 38% 32%,rgba(255,255,255,.45),transparent 30%),radial-gradient(circle,var(--c) 0 50%,rgba(255,255,255,.9) 51% 55%,var(--c) 56% 68%,transparent 69%),repeating-conic-gradient(var(--c) 0 30deg,#fff 30deg 45deg);box-shadow:0 2px 4px rgba(0,0,0,.5),inset 0 0 0 1px rgba(0,0,0,.35)}
@@ -61,15 +64,22 @@ h3{font-size:19px;font-weight:700;margin-bottom:10px}
 @keyframes pulse{to{opacity:.45}}
 /* hand */
 .hand{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
-.pc{position:relative;width:76px;height:108px;padding:0;border-radius:9px;background:linear-gradient(#fff,#f4f1ea);color:var(--cink);display:grid;place-items:center;font-family:Rubik,sans-serif;box-shadow:inset 0 0 0 1px #cfc8b8,0 6px 14px rgba(0,0,0,.35);transition:transform .15s}
+.pc{position:relative;width:84px;height:120px;padding:0;border-radius:9px;background:linear-gradient(160deg,#fffdf8,#f1eadb);color:var(--cink);display:grid;place-items:center;font-family:"Playfair Display",Georgia,serif;box-shadow:inset 0 0 0 1px #c9bfa8,0 6px 14px rgba(0,0,0,.35);transition:transform .15s}
+.pc::before{content:"";position:absolute;inset:4px;border:1px solid rgba(120,95,40,.28);border-radius:6px;pointer-events:none}
 .pc.red{color:var(--red)}
-.pc .ix{position:absolute;top:6px;left:7px;display:flex;flex-direction:column;align-items:center;font-size:17px;line-height:.95;font-weight:700}.pc .ix.bot{top:auto;left:auto;bottom:6px;right:7px;transform:rotate(180deg)}
-.pc .mid{font-size:38px;line-height:1}.pc .mid.fc{font-size:30px;border:1.5px solid currentColor;border-radius:5px;padding:8px 6px;background:rgba(0,0,0,.03)}
-.pc .eyes{display:flex;flex-direction:column;align-items:center;gap:2px;border:1.5px solid currentColor;border-radius:5px;padding:6px 5px;font-size:14px;font-weight:700}
+.pc .ix{position:absolute;top:7px;left:6px;letter-spacing:-1.5px;display:flex;flex-direction:column;align-items:center;font-size:17px;line-height:.9;font-weight:900;z-index:1}.pc .ix.bot{top:auto;left:auto;bottom:7px;right:7px;transform:rotate(180deg)}
+.pips{position:absolute;inset:20px 28px}.pips i{position:absolute;font-style:normal;font-size:15px;line-height:1;transform:translate(-50%,-50%)}.pips i.up{transform:translate(-50%,-50%) rotate(180deg)}
+.ace{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-size:34px;box-shadow:0 0 0 1.5px currentColor,0 0 0 4px #fffdf8,0 0 0 5px currentColor;background:radial-gradient(circle,#fff,#f6efe0)}
+.fp{position:absolute;inset:20px 17px;border-radius:4px;background:linear-gradient(160deg,#fff6dc,#e7c46e);box-shadow:inset 0 0 0 1.5px currentColor,inset 0 0 0 3.5px #fff6dc,inset 0 0 0 4.5px currentColor;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.fp .fc{font-size:30px;line-height:1;filter:drop-shadow(0 1px 0 rgba(0,0,0,.2))}.fp .fs{font-size:15px;line-height:1}.fp .fl{font:900 9px "Playfair Display",serif;line-height:1;letter-spacing:.8px}
+
+.fp .eyes{display:flex;gap:3px}
 .eye{width:22px;height:13px;display:block}.eyes span{display:flex;gap:3px}
 .pc em{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);font:700 11px Inter,sans-serif;font-style:normal;color:#fff;background:#555;border-radius:6px;padding:1px 6px}
 .pc.sel{transform:translateY(-10px);box-shadow:0 0 0 3px var(--acc),0 10px 20px rgba(0,0,0,.4)}
 .pc.dead{opacity:.6}
+.pile{display:flex;align-items:center;gap:0;margin-top:12px}.pile p{margin:0 0 0 14px}
+.back{width:34px;height:48px;border-radius:5px;flex:none;background:repeating-linear-gradient(45deg,#7d1d2c 0 4px,#9b2c3c 4px 8px);box-shadow:inset 0 0 0 2px #e9c46a,inset 0 0 0 4px #7d1d2c,inset 0 0 0 5px #e9c46a,0 3px 8px rgba(0,0,0,.4)}.back+.back{margin-left:-26px;transform:rotate(6deg)}
 .turn{font:700 20px Rubik,sans-serif;display:flex;align-items:center;gap:10px}
 .timer{display:flex;align-items:center;gap:10px;margin-top:10px}.timer .tbar{flex:1;height:10px;border-radius:6px;background:rgba(255,255,255,.12);border:2px solid #000;overflow:hidden}
 .timer .tbar i{display:block;height:100%;width:100%;background:var(--acc);transition:width .25s linear}
@@ -169,7 +179,7 @@ details li{margin:4px 0}
         <div class="row"><button class="ghost" id="trade" hidden>Trade dead card</button><button class="ghost" id="skip" hidden>Skip this turn</button></div>
         <p class="err" id="gameMsg"></p>
       </div>
-      <div class="panel"><h3>Teams</h3><div class="teams" id="teams"></div><p class="muted small" id="deckInfo" style="margin:10px 0 0"></p></div>
+      <div class="panel"><h3>Teams</h3><div class="teams" id="teams"></div><div class="pile"><span class="back"></span><span class="back"></span><p class="muted small" id="deckInfo"></p></div></div>
       <div id="chatSlot"><div class="panel" id="chat">
         <h3>Chat</h3>
         <ul class="msgs" id="msgs"><li class="muted">No messages yet. Say hi!</li></ul>
@@ -225,7 +235,17 @@ const cardText=c=>rank(c)+SYM[suit(c)]+(TWO.has(c)?' (two-eyed Jack)':ONE.has(c)
 const EYE='<svg class="eye" viewBox="0 0 24 14" aria-hidden="true"><path d="M1 7C5 1 19 1 23 7C19 13 5 13 1 7Z" fill="#fff" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="7" r="3.4" fill="currentColor"/><circle cx="13.2" cy="5.8" r="1" fill="#fff"/></svg>';
 const CROWN={Q:'♛',K:'♚'};
 const idx=c=>`${rank(c)}<span>${SYM[suit(c)]}</span>`;
-function center(c){if(TWO.has(c))return `<span class="eyes" aria-label="two-eyed Jack"><span>${EYE}${EYE}</span>J</span>`;if(ONE.has(c))return `<span class="eyes" aria-label="one-eyed Jack"><span>${EYE}</span>J</span>`;if(CROWN[rank(c)])return `<span class="mid fc">${CROWN[rank(c)]}</span>`;return `<span class="mid">${SYM[suit(c)]}</span>`}
+const C4=[[0,0],[100,0],[0,100],[100,100]],C6=[...C4,[0,50],[100,50]],C8=[[0,0],[100,0],[0,33.3],[100,33.3],[0,66.7],[100,66.7],[0,100],[100,100]];
+const PIPS={2:[[50,0],[50,100]],3:[[50,0],[50,50],[50,100]],4:C4,5:[...C4,[50,50]],6:C6,7:[...C6,[50,25]],8:[...C6,[50,25],[50,75]],9:[...C8,[50,50]],10:[...C8,[50,16.7],[50,83.3]]};
+const NAMES={J:'Jack',Q:'Queen',K:'King'};
+function center(c){
+  const r=rank(c),sy=SYM[suit(c)];
+  if(TWO.has(c))return `<span class="fp"><span class="eyes">${EYE}${EYE}</span><span class="fs">${sy}</span><span class="fl">JACK</span></span>`;
+  if(ONE.has(c))return `<span class="fp"><span class="eyes">${EYE}</span><span class="fs">${sy}</span><span class="fl">JACK</span></span>`;
+  if(CROWN[r])return `<span class="fp"><span class="fc">${CROWN[r]}</span><span class="fs">${sy}</span><span class="fl">${NAMES[r].toUpperCase()}</span></span>`;
+  if(r==='A')return `<span class="ace">${sy}</span>`;
+  return `<span class="pips">${(PIPS[r]||[]).map(([x,y])=>`<i class="${y>50?'up':''}" style="left:${x}%;top:${y}%">${sy}</i>`).join('')}</span>`;
+}
 const cellText=i=>CORNER.has(i)?'corner':rank(BOARD[i])+SYM[suit(BOARD[i])];
 const teamNum=t=>{t=Number(t);return t>=0&&t<3?t|0:0};
 
@@ -235,8 +255,8 @@ const playersCol=()=>db.collection('games/'+code+'/players');
 
 function cellHTML(i,chip,cls){
   const c=BOARD[i];
-  const face=c==='FREE'?'<span class="free">★</span>':`<span class="r">${idx(c)}</span><span class="s ${CROWN[rank(c)]?'fc':''}">${CROWN[rank(c)]||SYM[suit(c)]}</span><span class="r2">${idx(c)}</span>`;
-  return `<button class="cell ${c==='FREE'?'free':''} ${c!=='FREE'&&isRed(c)?'red':''} ${cls}" data-i="${i}" aria-label="${cellText(i)}" tabindex="${cls.includes(' t')||cls.startsWith('t')?0:-1}">${face}${chip}</button>`;
+  const face=c==='FREE'?'<span class="free">★</span>':`<span class="r">${idx(c)}</span><span class="s ${CROWN[rank(c)]?'fc':rank(c)==='A'?'ace':''}">${CROWN[rank(c)]||SYM[suit(c)]}</span><span class="r2">${idx(c)}</span>`;
+  return `<button class="cell ${c==='FREE'?'free':''} ${c!=='FREE'&&isRed(c)?'red':''} ${c!=='FREE'&&CROWN[rank(c)]?'face':''} ${cls}" data-i="${i}" aria-label="${cellText(i)}" tabindex="${cls.includes(' t')||cls.startsWith('t')?0:-1}">${face}${chip}</button>`;
 }
 function renderPreview(){
   const R=rng(7),demo={};for(let k=0;k<22;k++)demo[Math.floor(R()*100)]=Math.floor(R()*2);
