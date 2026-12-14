@@ -71,6 +71,11 @@ h3{font-size:19px;font-weight:700;margin-bottom:10px}
 .pc.sel{transform:translateY(-10px);box-shadow:0 0 0 3px var(--acc),0 10px 20px rgba(0,0,0,.4)}
 .pc.dead{opacity:.6}
 .turn{font:700 20px Rubik,sans-serif;display:flex;align-items:center;gap:10px}
+.timer{display:flex;align-items:center;gap:10px;margin-top:10px}.timer .tbar{flex:1;height:10px;border-radius:6px;background:rgba(255,255,255,.12);border:2px solid #000;overflow:hidden}
+.timer .tbar i{display:block;height:100%;width:100%;background:var(--acc);transition:width .25s linear}
+.timer b{font:400 24px Bangers,sans-serif;letter-spacing:1px;min-width:3.2ch;text-align:end}
+.timer.warn .tbar i{background:#ff4d4d}.timer.warn b{color:#ff6b6b}
+#htimer{max-width:420px;margin:16px auto 0}
 .turn.mine{color:var(--acc)}
 .dot{width:14px;height:14px;border-radius:50%;flex:none;display:inline-block}
 .teams{display:grid;gap:10px}
@@ -138,6 +143,7 @@ details li{margin:4px 0}
     <div class="row">
       <div><label for="teamsSel">Teams</label><select id="teamsSel"><option value="2">2 teams</option><option value="3">3 teams</option></select></div>
       <div><label for="winSel">Lines to win</label><select id="winSel"><option value="1">1 line</option><option value="2">2 lines</option><option value="3">3 lines</option></select></div>
+      <div><label for="timerSel">Time per turn</label><select id="timerSel"><option value="0">No timer</option><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60">1 minute</option><option value="90">1.5 minutes</option><option value="120">2 minutes</option></select></div>
     </div>
     <div class="cols" id="lobbyTeams"></div>
     <div class="row"><button class="btn" id="start">Deal cards and start</button></div>
@@ -150,6 +156,7 @@ details li{margin:4px 0}
   <div class="grid">
     <div>
       <div class="frame"><div class="board" id="board"></div></div>
+      <div class="timer" id="htimer" hidden><div class="tbar"><i></i></div><b></b></div>
       <div class="hand" id="hand"></div>
     </div>
     <div>
@@ -157,6 +164,7 @@ details li{margin:4px 0}
         <div class="turnpop" id="turnPop" hidden role="alertdialog" aria-labelledby="turnPopTitle"><div><h2 id="turnPopTitle">Your turn!</h2><p id="turnPopText">Pick a card from your hand.</p><button class="btn" id="turnPopOk">Let's go</button></div></div>
         <div id="over" hidden><div class="win" id="winText"></div><button class="btn" id="again">Play again</button></div>
         <div class="turn" id="turn"></div>
+        <div class="timer" id="timer" hidden><div class="tbar"><i></i></div><b></b></div>
         <p class="muted small" id="hint" style="margin:6px 0 12px"></p>
         <div class="row"><button class="ghost" id="trade" hidden>Trade dead card</button><button class="ghost" id="skip" hidden>Skip this turn</button></div>
         <p class="err" id="gameMsg"></p>
@@ -315,6 +323,7 @@ function chime(){try{audio=audio||new (window.AudioContext||window.webkitAudioCo
 function turnAlert(team,last){
   const p=$('#turnPop');p.style.setProperty('--c',TEAM[team]?TEAM[team].c:'#ffd23f');
   $('#turnPopText').textContent=last&&last.card?`Last move: ${cardText(String(last.card))}. Pick a card from your hand.`:'Pick a card from your hand.';
+  if(turnSecs())$('#turnPopText').textContent+=` You have ${fmt(turnSecs())}.`;
   p.hidden=false;$('#turnPopOk').focus({preventScroll:true});chime();
   clearTimeout(popTimer);popTimer=setTimeout(()=>p.hidden=true,5000);
   if(document.hidden)document.title='▶ Your turn! · '+baseTitle;
@@ -333,7 +342,7 @@ async function createRoom(){
   const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';
   for(let tries=0;tries<5;tries++){c=Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');const s=await db.doc('games/'+c).get();if(!s.exists)break}
   try{
-    await db.doc('games/'+c).set({v:1,status:'lobby',teams:2,toWin:2,created:Date.now()});
+    await db.doc('games/'+c).set({v:1,status:'lobby',teams:2,toWin:2,turnSecs:60,created:Date.now()});
     await db.doc('games/'+c+'/players/'+pid).set({name:myName(),team:0,at:Date.now()});
     msg('#homeMsg','');enter(c);
   }catch(e){msg('#homeMsg',e?.code==='invalid_argument'?'Firebase refused the request. Check the Firestore rules in the README.':'Could not create a room. Try again.')}
@@ -367,7 +376,7 @@ function render(){
 function renderLobby(){
   $('#lobbyCode').textContent=code;
   const n=Number(g.teams)||2;
-  for(const[id,v]of[['#teamsSel',n],['#winSel',Number(g.toWin)||2]])if(document.activeElement!==$(id))$(id).value=String(v);
+  for(const[id,v]of[['#teamsSel',n],['#winSel',Number(g.toWin)||2],['#timerSel',turnSecs()]])if(document.activeElement!==$(id))$(id).value=String(v);
   const me=players.find(p=>p.id===pid);
   $('#lobbyTeams').innerHTML=TEAM.slice(0,n).map((t,ti)=>{
     const ps=players.filter(p=>p.team===ti);
@@ -420,8 +429,10 @@ function renderGame(){
 }
 
 // ---------- moves ----------
+function turnSecs(){const n=Number(g&&g.turnSecs);return g&&g.turnSecs==null?60:(n>=0&&n<=600?n:60)}
+function fmt(n){n=Math.max(0,Math.round(n));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}
 function nextState(extra,logLine){
-  return {...g,...extra,v:(Number(g.v)||0)+1,log:[logLine,...(g.log||[])].slice(0,30)};
+  return {...g,...extra,turnAt:('turn' in extra)?Date.now():(g.turnAt||Date.now()),v:(Number(g.v)||0)+1,log:[logLine,...(g.log||[])].slice(0,30)};
 }
 function draw(deck,discard){if(!deck.length){deck.push(...shuffle(discard.splice(0)))}return deck.pop()}
 function play(i){
@@ -460,6 +471,24 @@ $('#joinCode').onkeydown=e=>{if(e.key==='Enter')joinRoom(e.target.value)};
 $('#leave').onclick=async()=>{if(g&&g.status==='lobby'){try{await playersCol().doc(pid).delete();room?.emit('moved',{code})}catch(e){}}goHome()};
 $('#copyCode').onclick=async e=>{try{await navigator.clipboard.writeText(code);e.target.textContent='Copied'}catch(err){e.target.textContent=code}setTimeout(()=>e.target.textContent='Copy code',1500)};
 $('#teamsSel').onchange=e=>{const t=Number(e.target.value);write(nextState({teams:t,toWin:t===3?1:2},'Teams set to '+t))};
+$('#timerSel').onchange=e=>{const n=Number(e.target.value);write(nextState({turnSecs:n},n?'Turn timer set to '+fmt(n):'Turn timer off'))};
+let firedV=-1;
+function tick(){
+  const secs=turnSecs(),on=!!(g&&code&&g.status==='play'&&secs&&g.turnAt&&Array.isArray(g.order));
+  $('#timer').hidden=!on;
+  const myTurn=on&&g.order[g.turn]===pid;$('#htimer').hidden=!myTurn;
+  if(!on)return;
+  const left=secs-(Date.now()-Number(g.turnAt))/1000,shown=Math.max(0,Math.ceil(left));
+  for(const el of[$('#timer'),$('#htimer')]){el.querySelector('i').style.width=Math.max(0,Math.min(100,left/secs*100))+'%';el.querySelector('b').textContent=fmt(shown);el.classList.toggle('warn',left<=10)}
+  if(busy||firedV===g.v)return;
+  const n=g.order.length,next=g.order[(g.turn+1)%n],inGame=g.order.includes(pid);
+  // the player whose turn it is gives it up at zero; if they are away, the next player (then anyone) does it for them
+  if((myTurn&&left<=0)||(inGame&&!myTurn&&((next===pid&&left<=-4)||left<=-12))){
+    firedV=g.v;const cur=g.order[g.turn];if(myTurn)sel=-1;
+    write(nextState({turn:(g.turn+1)%n,traded:false},`${g.names[cur]||'A player'} ran out of time`));
+  }
+}
+setInterval(tick,250);
 $('#winSel').onchange=e=>write(nextState({toWin:Number(e.target.value)},'Lines to win set to '+e.target.value));
 $('#lobbyTeams').onclick=async e=>{const b=e.target.closest('[data-team]');if(!b)return;const me=players.find(p=>p.id===pid);if(!me)return;
   try{await playersCol().doc(pid).set({name:me.name,team:Number(b.dataset.team),at:me.at||Date.now()});room?.emit('moved',{code})}catch(err){msg('#lobbyMsg','Could not change team.')}};
