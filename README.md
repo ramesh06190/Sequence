@@ -1,6 +1,6 @@
 # Five Dooms
 
-An online comic-style team card game for 2 to 12 players. Three original teams, Doom Legion, Vanguard and Nova Crew, play cards to place badges on matching squares of a 10 by 10 board and race to make lines of five. It's a static site that runs on GitHub Pages and uses Firebase Firestore to keep every player's screen in sync.
+An online comic-style team card game for 2 to 12 players. Three original teams, Doom Legion, Vanguard and Nova Crew, play cards to place poker chips on matching squares of a 10 by 10 board and race to make lines of five. It's a static site that runs on GitHub Pages and uses Firebase Firestore to keep every player's screen in sync.
 
 ## Setup (about 10 minutes, one time)
 

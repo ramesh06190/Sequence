@@ -50,9 +50,8 @@ h3{font-size:19px;font-weight:700;margin-bottom:10px}
 .cell.free{background:#f2e3bf}
 .cell.t{cursor:pointer;box-shadow:0 0 0 3px var(--acc),0 0 18px var(--acc);z-index:1}
 .cell.last{box-shadow:0 0 0 3px #fff}
-.chip{position:absolute;inset:13%;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),transparent 40%),var(--c);box-shadow:0 2px 4px rgba(0,0,0,.45),inset 0 0 0 2px rgba(0,0,0,.18)}
-.chip.lock{box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(0,0,0,.5),0 2px 4px rgba(0,0,0,.4)}
-.chip b{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:3.4cqi;line-height:1;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.chip{position:absolute;inset:9%;border-radius:50%;background:radial-gradient(circle at 38% 32%,rgba(255,255,255,.45),transparent 30%),radial-gradient(circle,var(--c) 0 50%,rgba(255,255,255,.9) 51% 55%,var(--c) 56% 68%,transparent 69%),repeating-conic-gradient(var(--c) 0 30deg,#fff 30deg 45deg);box-shadow:0 2px 4px rgba(0,0,0,.5),inset 0 0 0 1px rgba(0,0,0,.35)}
+.chip.lock{box-shadow:0 0 0 2px var(--acc),0 0 0 4px #000,0 2px 4px rgba(0,0,0,.4)}
 .cell.t .chip{animation:pulse 1s infinite alternate}
 @keyframes pulse{to{opacity:.45}}
 /* hand */
@@ -94,7 +93,7 @@ details li{margin:4px 0}
     <div>
       <div class="panel">
         <h2>Assemble five in a row</h2>
-        <p class="muted">Pick a side: Doom Legion, Vanguard or Nova Crew. Play a card, drop your team's badge on its matching square, and line up five to doom the others. Everyone opens this page, one person makes a room, the rest join with its code.</p>
+        <p class="muted">Pick a side: Doom Legion, Vanguard or Nova Crew. Play a card, drop your team's poker chip on its matching square, and line up five to doom the others. Everyone opens this page, one person makes a room, the rest join with its code.</p>
         <label for="name">Your name</label>
         <input id="name" maxlength="20" autocomplete="nickname" placeholder="Name">
         <div class="row" style="margin-top:14px">
@@ -188,7 +187,7 @@ const rng=seed=>()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|see
 const shuffle=(a,R=Math.random)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const BOARD=(()=>{const c=[];for(let k=0;k<2;k++)for(const s of SUITS)for(const r of RANKS)c.push(r+s);shuffle(c,rng(20261214));let n=0;return Array.from({length:100},(_,i)=>CORNER.has(i)?'FREE':c[n++])})();
 const fullDeck=()=>{const d=[];for(let k=0;k<2;k++)for(const s of SUITS)for(const r of [...RANKS,'J'])d.push(r+s);return shuffle(d)};
-const handSize=n=>n<=2?7:n<=4?6:n<=6?5:n<=9?4:3;
+const handSize=()=>7;
 const suit=c=>c.slice(-1),rank=c=>c.slice(0,-1),isRed=c=>/[HD]$/.test(c);
 const cardText=c=>rank(c)+SYM[suit(c)]+(TWO.has(c)?' (wild)':ONE.has(c)?' (remove)':'');
 const cellText=i=>CORNER.has(i)?'corner':rank(BOARD[i])+SYM[suit(BOARD[i])];
@@ -206,7 +205,7 @@ function cellHTML(i,chip,cls){
 function renderPreview(){
   const R=rng(7),demo={};for(let k=0;k<22;k++)demo[Math.floor(R()*100)]=Math.floor(R()*2);
   [44,45,46,47,48].forEach(i=>demo[i]=0);
-  $('#preview').innerHTML=BOARD.map((_,i)=>cellHTML(i,demo[i]!=null&&!CORNER.has(i)?`<i class="chip ${i>=44&&i<=48?'lock':''}" style="--c:${TEAM[demo[i]].c}"><b>${TEAM[demo[i]].g}</b></i>`:'','')).join('');
+  $('#preview').innerHTML=BOARD.map((_,i)=>cellHTML(i,demo[i]!=null&&!CORNER.has(i)?`<i class="chip ${i>=44&&i<=48?'lock':''}" style="--c:${TEAM[demo[i]].c}"></i>`:'','')).join('');
 }
 
 // ---------- rules ----------
@@ -326,7 +325,7 @@ function renderGame(){
   const T=new Set(myTurn&&card?targets(card,chips,lines,myTeam):[]);
   const last=g.last&&Number.isInteger(g.last.cell)?g.last.cell:-1;
   $('#board').innerHTML=BOARD.map((_,i)=>{
-    const ch=chips[i]>=0?`<i class="chip ${L.has(i)?'lock':''}" style="--c:${TEAM[teamNum(chips[i])].c}"><b>${TEAM[teamNum(chips[i])].g}</b></i>`:'';
+    const ch=chips[i]>=0?`<i class="chip ${L.has(i)?'lock':''}" style="--c:${TEAM[teamNum(chips[i])].c}"></i>`:'';
     return cellHTML(i,ch,(T.has(i)?' t':'')+(i===last?' last':''));
   }).join('');
   $('#hand').innerHTML=hand.map((c,k)=>{
