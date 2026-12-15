@@ -87,7 +87,9 @@ h3{font-size:19px;font-weight:700;margin-bottom:10px}
 .timer .tbar i{display:block;height:100%;width:100%;background:var(--acc);transition:width .25s linear}
 .timer b{font:400 24px Bangers,sans-serif;letter-spacing:1px;min-width:3.2ch;text-align:end}
 .timer.warn .tbar i{background:#ff4d4d}.timer.warn b{color:#ff6b6b}
-#htimer{max-width:420px;margin:16px auto 0}
+#htimer{max-width:520px;margin:16px auto 0;background:rgba(0,0,0,.35);border:3px solid #000;border-radius:10px;padding:8px 12px;box-shadow:4px 4px 0 #000}
+#htimer .tl{font-weight:700;font-size:15px;white-space:nowrap;max-width:45%;overflow:hidden;text-overflow:ellipsis}#htimer .tbar{height:14px}#htimer b{font-size:30px}
+#htimer.mine .tl{color:var(--acc)}
 .turn.mine{color:var(--acc)}
 .dot{width:14px;height:14px;border-radius:50%;flex:none;display:inline-block}
 .teams{display:grid;gap:10px}
@@ -115,7 +117,7 @@ details li{margin:4px 0}
 <header>
   <span class="logo"><i style="background:#1f8f4e"></i><i style="background:#d7262e"></i><i style="background:#2f6fed"></i></span>
   <h1>Five Dooms</h1>
-  <div class="room" id="roomBar" hidden><span class="muted small">Room</span><span class="code" id="roomCode"></span><button class="ghost" id="copyCode">Copy code</button><button class="ghost" id="leave">Leave</button></div>
+  <div class="room" id="roomBar" hidden><span class="muted small">Room</span><span class="code" id="roomCode"></span><button class="ghost" id="mute" aria-pressed="false">Sound on</button><button class="ghost" id="copyCode">Copy code</button><button class="ghost" id="leave">Leave</button></div>
 </header>
 <main>
 <section id="home">
@@ -155,7 +157,7 @@ details li{margin:4px 0}
     <div class="row">
       <div><label for="teamsSel">Teams</label><select id="teamsSel"><option value="2">2 teams</option><option value="3">3 teams</option></select></div>
       <div><label for="winSel">Lines to win</label><select id="winSel"><option value="1">1 line</option><option value="2">2 lines</option><option value="3">3 lines</option></select></div>
-      <div><label for="timerSel">Time per turn</label><select id="timerSel"><option value="0">No timer</option><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60">1 minute</option><option value="90">1.5 minutes</option><option value="120">2 minutes</option></select></div>
+      <div><label for="timerSel">Time per turn</label><select id="timerSel"><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60">1 minute</option><option value="90">1.5 minutes</option><option value="120">2 minutes</option></select></div>
     </div>
     <div class="cols" id="lobbyTeams"></div>
     <div class="row"><button class="btn" id="start">Deal cards and start</button></div>
@@ -168,7 +170,7 @@ details li{margin:4px 0}
   <div class="grid">
     <div>
       <div class="frame"><div class="board" id="board"></div></div>
-      <div class="timer" id="htimer" hidden><div class="tbar"><i></i></div><b></b></div>
+      <div class="timer big" id="htimer" hidden><span class="tl"></span><div class="tbar"><i></i></div><b></b></div>
       <div class="hand" id="hand"></div>
     </div>
     <div>
@@ -178,7 +180,7 @@ details li{margin:4px 0}
         <div class="turn" id="turn"></div>
         <div class="timer" id="timer" hidden><div class="tbar"><i></i></div><b></b></div>
         <p class="muted small" id="hint" style="margin:6px 0 12px"></p>
-        <div class="row"><button class="ghost" id="trade" hidden>Trade dead card</button><button class="ghost" id="skip" hidden>Skip this turn</button></div>
+        <div class="row"><button class="ghost" id="trade" hidden>Trade dead card</button></div>
         <p class="err" id="gameMsg"></p>
       </div>
       <div class="panel"><h3>Teams</h3><div class="teams" id="teams"></div><div class="pile"><span class="back"></span><span class="back"></span><p class="muted small" id="deckInfo"></p></div></div>
@@ -272,7 +274,7 @@ function center(c){
 const cellText=i=>CORNER.has(i)?'corner':rank(BOARD[i])+SYM[suit(BOARD[i])];
 const teamNum=t=>{t=Number(t);return t>=0&&t<3?t|0:0};
 
-let seenLines=null,db=null,room=null,code=null,g=null,players=[],unsubs=[],sel=-1,busy=false,skipArm=0,loadTimer=0;
+let seenMove=null,seenStatus=null,seenLines=null,db=null,room=null,code=null,g=null,players=[],unsubs=[],sel=-1,busy=false,skipArm=0,loadTimer=0;
 const gameRef=()=>db.doc('games/'+code);
 const playersCol=()=>db.collection('games/'+code+'/players');
 
@@ -362,7 +364,18 @@ async function sendChat(){
 }
 function showPow(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const p=document.createElement('div');p.className='pow';p.textContent='DOOM!';document.body.append(p);setTimeout(()=>p.remove(),1500)}
 let wasMyTurn=false,popTimer=0,audio=null,baseTitle=document.title;
-function chime(){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();const t=audio.currentTime;[660,880].forEach((fq,k)=>{const o=audio.createOscillator(),v=audio.createGain();o.type='triangle';o.frequency.value=fq;v.gain.setValueAtTime(0,t+k*.15);v.gain.linearRampToValueAtTime(.18,t+k*.15+.02);v.gain.exponentialRampToValueAtTime(.001,t+k*.15+.4);o.connect(v).connect(audio.destination);o.start(t+k*.15);o.stop(t+k*.15+.45)})}catch(e){}}
+let muted=ls.get('cl-mute')==='1';
+function ac(){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();return audio}catch(e){return null}}
+function tone(fq,t0,dur,type,vol,f2){const a=!muted&&ac();if(!a)return;const t=a.currentTime+t0,o=a.createOscillator(),v=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(fq,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(vol||.2,t+.008);v.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(v).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+function noise(t0,dur,vol,freq){const a=!muted&&ac();if(!a)return;const n=Math.max(1,Math.floor(a.sampleRate*dur)),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**3;const src=a.createBufferSource(),fl=a.createBiquadFilter(),v=a.createGain();src.buffer=b;fl.type='bandpass';fl.frequency.value=freq;v.gain.value=vol;src.connect(fl).connect(v).connect(a.destination);src.start(a.currentTime+t0)}
+const SFX={
+  place(){noise(0,.05,1.2,2600);tone(190,0,.12,'sine',.3,85);noise(.06,.035,.5,3400);noise(.1,.025,.3,3800)},
+  remove(){tone(820,0,.28,'triangle',.14,180);noise(0,.22,.35,1100)},
+  line(){[523,659,784,1047].forEach((fq,k)=>tone(fq,k*.11,.35,'square',.07))},
+  win(){[523,659,784,1047,784,1047].forEach((fq,k)=>tone(fq,k*.15,.45,'triangle',.16))},
+  tick(){tone(1250,0,.06,'square',.05)}
+};
+function chime(){tone(660,0,.4,'triangle',.18);tone(880,.15,.4,'triangle',.18)}
 function turnAlert(team,last){
   const p=$('#turnPop');p.style.setProperty('--c',TEAM[team]?TEAM[team].c:'#ffd23f');
   $('#turnPopText').textContent=last&&last.card?`Last move: ${cardText(String(last.card))}. Pick a card from your hand.`:'Pick a card from your hand.';
@@ -372,7 +385,7 @@ function turnAlert(team,last){
   if(document.hidden)document.title='▶ Your turn! · '+baseTitle;
 }
 function endTurnAlert(){$('#turnPop').hidden=true;clearTimeout(popTimer);document.title=baseTitle}
-function goHome(){seenLines=null;wasMyTurn=false;endTurnAlert();unsubs.forEach(u=>u());unsubs=[];code=null;g=null;players=[];sel=-1;history.replaceState(null,'',location.pathname+location.search);show('home')}
+function goHome(){seenLines=null;seenMove=null;seenStatus=null;wasMyTurn=false;endTurnAlert();unsubs.forEach(u=>u());unsubs=[];code=null;g=null;players=[];sel=-1;history.replaceState(null,'',location.pathname+location.search);show('home')}
 function show(id){
   for(const s of['home','lobby','game'])$('#'+s).hidden=s!==id;$('#roomBar').hidden=id==='home';
   const slot=$(id==='lobby'?'#lobbyChatSlot':'#chatSlot');
@@ -414,7 +427,7 @@ function render(){
   if(!code)return;
   $('#roomCode').textContent=code;
   if(!g){return}
-  if(g.status==='lobby'){seenLines=null;show('lobby');renderLobby()}else{show('game');renderGame()}
+  if(g.status==='lobby'){seenLines=null;seenMove=null;seenStatus=null;show('lobby');renderLobby()}else{show('game');renderGame()}
 }
 function renderLobby(){
   $('#lobbyCode').textContent=code;
@@ -431,7 +444,11 @@ function renderLobby(){
   $('#start').disabled=!me||empty||!!stray.length||players.length>12;
 }
 function renderGame(){
-  const nl=Array.isArray(g.lines)?g.lines.length:0;if(seenLines!==null&&nl>seenLines)showPow();seenLines=nl;
+  const nl=Array.isArray(g.lines)?g.lines.length:0;if(seenLines!==null&&nl>seenLines){showPow();setTimeout(SFX.line,120)}seenLines=nl;
+  const mk=g.last?`${g.last.cell}|${g.last.card}|${g.last.at||''}`:'';
+  if(seenMove!==null&&mk&&mk!==seenMove)ONE.has(String(g.last.card))?SFX.remove():SFX.place();
+  seenMove=mk;
+  if(seenStatus==='play'&&g.status==='over')setTimeout(SFX.win,500);seenStatus=g.status;
   const order=Array.isArray(g.order)?g.order:[],names=g.names||{},teamOf=g.teamOf||{};
   const chips=Array.isArray(g.chips)?g.chips.map(Number):Array(100).fill(-1);
   const lines=Array.isArray(g.lines)?g.lines:[];
@@ -460,8 +477,6 @@ function renderGame(){
   $('#turn').innerHTML=!playing?'':myTurn?`<span class="dot" style="background:${TEAM[myTeam].c}"></span>Your turn`:`<span class="dot" style="background:${ct.c}"></span>${cn}'s turn`;
   $('#hint').textContent=!playing?'Same players, new deal.':myTeam<0?'You are watching this game.':myTurn?(card?(TWO.has(card)?'Two-eyed Jack: tap any open square.':ONE.has(card)?(T.size?'One-eyed Jack: tap an opponent chip to remove it.':'No chips to remove right now.'):T.size?'Tap a highlighted square.':'This card is dead. Trade it for a new one.'):'Pick a card from your hand.'):'Wait for your turn. You can look over your hand.';
   $('#trade').hidden=!(myTurn&&card&&!TWO.has(card)&&!ONE.has(card)&&!T.size&&!g.traded);
-  $('#skip').hidden=!(playing&&!myTurn&&myTeam>=0);
-  if(Date.now()>skipArm)$('#skip').textContent='Skip this turn';
   const n=Number(g.teams)||2,toWin=Number(g.toWin)||2;
   $('#teams').innerHTML=TEAM.slice(0,n).map((t,ti)=>{
     const cnt=lines.filter(l=>teamNum(l.t)===ti).length;
@@ -472,7 +487,7 @@ function renderGame(){
 }
 
 // ---------- moves ----------
-function turnSecs(){const n=Number(g&&g.turnSecs);return g&&g.turnSecs==null?60:(n>=0&&n<=600?n:60)}
+function turnSecs(){const n=Number(g&&g.turnSecs);return n>=15&&n<=600?n:60}
 function fmt(n){n=Math.max(0,Math.round(n));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}
 function nextState(extra,logLine){
   return {...g,...extra,turnAt:('turn' in extra)?Date.now():(g.turnAt||Date.now()),v:(Number(g.v)||0)+1,log:[logLine,...(g.log||[])].slice(0,30)};
@@ -490,7 +505,7 @@ function play(i){
   const nc=draw(deck,discard);if(nc)hand.push(nc);
   const all=lines.concat(newL),won=all.filter(l=>l.t===myTeam).length>=(Number(g.toWin)||2);
   sel=-1;
-  write(nextState({chips,lines:all,deck,discard,hands:{...g.hands,[pid]:hand},turn:won?g.turn:(g.turn+1)%g.order.length,traded:false,last:{cell:i,card},status:won?'over':'play',winner:won?myTeam:-1},won?line+` ${TEAM[myTeam].n} wins!`:line));
+  write(nextState({chips,lines:all,deck,discard,hands:{...g.hands,[pid]:hand},turn:won?g.turn:(g.turn+1)%g.order.length,traded:false,last:{cell:i,card,at:Date.now()},status:won?'over':'play',winner:won?myTeam:-1},won?line+` ${TEAM[myTeam].n} wins!`:line));
 }
 function trade(){
   const hand=[...g.hands[pid]],card=hand.splice(sel,1)[0],deck=[...g.deck],discard=[...g.discard,card];
@@ -515,13 +530,19 @@ $('#leave').onclick=async()=>{if(g&&g.status==='lobby'){try{await playersCol().d
 $('#copyCode').onclick=async e=>{try{await navigator.clipboard.writeText(code);e.target.textContent='Copied'}catch(err){e.target.textContent=code}setTimeout(()=>e.target.textContent='Copy code',1500)};
 $('#teamsSel').onchange=e=>{const t=Number(e.target.value);write(nextState({teams:t,toWin:t===3?1:2},'Teams set to '+t))};
 $('#timerSel').onchange=e=>{const n=Number(e.target.value);write(nextState({turnSecs:n},n?'Turn timer set to '+fmt(n):'Turn timer off'))};
-let firedV=-1;
+let firedV=-1,fallbackTurn='',fallbackAt=Date.now(),lastTick=0;
 function tick(){
-  const secs=turnSecs(),on=!!(g&&code&&g.status==='play'&&secs&&g.turnAt&&Array.isArray(g.order));
-  $('#timer').hidden=!on;
-  const myTurn=on&&g.order[g.turn]===pid;$('#htimer').hidden=!myTurn;
+  const secs=turnSecs(),on=!!(g&&code&&g.status==='play'&&Array.isArray(g.order)&&g.order.length);
+  $('#timer').hidden=$('#htimer').hidden=!on;
   if(!on)return;
-  const left=secs-(Date.now()-Number(g.turnAt))/1000,shown=Math.max(0,Math.ceil(left));
+  const myTurn=g.order[g.turn]===pid,cur=g.order[g.turn];
+  // rooms started before the timer existed have no turnAt: count from when this screen first saw the turn
+  if(!g.turnAt&&fallbackTurn!==g.turn+':'+cur){fallbackTurn=g.turn+':'+cur;fallbackAt=Date.now()}
+  const start=Number(g.turnAt)||fallbackAt;
+  const left=secs-(Date.now()-start)/1000,shown=Math.max(0,Math.ceil(left));
+  $('#htimer').classList.toggle('mine',myTurn);
+  $('#htimer .tl').textContent=myTurn?'Your time':`${(g.names&&g.names[cur])||'Player'}'s time`;
+  if(myTurn&&shown<=5&&shown>0&&shown!==lastTick){lastTick=shown;SFX.tick()}
   for(const el of[$('#timer'),$('#htimer')]){el.querySelector('i').style.width=Math.max(0,Math.min(100,left/secs*100))+'%';el.querySelector('b').textContent=fmt(shown);el.classList.toggle('warn',left<=10)}
   if(busy||firedV===g.v)return;
   const n=g.order.length,next=g.order[(g.turn+1)%n],inGame=g.order.includes(pid);
@@ -539,14 +560,13 @@ $('#start').onclick=()=>start();
 $('#hand').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=Number(b.dataset.k);sel=sel===k?-1:k;msg('#gameMsg','');renderGame()};
 $('#board').onclick=e=>{const b=e.target.closest('.cell.t');if(!b||busy)return;if(g.status!=='play'||g.order[g.turn]!==pid)return;play(Number(b.dataset.i))};
 $('#trade').onclick=()=>{if(!busy&&g.order[g.turn]===pid&&!g.traded)trade()};
-$('#skip').onclick=e=>{
-  if(Date.now()<skipArm){skipArm=0;const cur=g.order[g.turn];sel=-1;write(nextState({turn:(g.turn+1)%g.order.length,traded:false},`${g.names[pid]||'Someone'} skipped ${g.names[cur]||'a player'}'s turn`));return}
-  skipArm=Date.now()+3000;e.target.textContent='Tap again to skip';setTimeout(()=>{if(Date.now()>=skipArm)e.target.textContent='Skip this turn'},3100)};
 $('#turnPopOk').onclick=()=>{$('#turnPop').hidden=true;clearTimeout(popTimer)};
 $('#turnPop').onclick=e=>{if(e.target.id==='turnPop'){e.target.hidden=true;clearTimeout(popTimer)}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#turnPop').hidden=true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)document.title=baseTitle});
 document.addEventListener('pointerdown',()=>{try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume()}catch(e){}},{once:true});
+function showMute(){$('#mute').textContent=muted?'Sound off':'Sound on';$('#mute').setAttribute('aria-pressed',String(muted))}
+showMute();$('#mute').onclick=()=>{muted=!muted;ls.set('cl-mute',muted?'1':'0');showMute();if(!muted)SFX.place()};
 $('#chatForm').onsubmit=e=>{e.preventDefault();sendChat()};
 $('#again').onclick=()=>write(nextState({status:'lobby'},'Back to the lobby'));
 
